@@ -45,13 +45,28 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   console.log("LA TIENDA, EL PRIMER DÍA (sin MafiaPoints)");
   await pg.evaluate(()=>T3.cuaderno.abrir("pedidos"));await pg.waitForTimeout(1200);
   await pg.screenshot({path:S+"b-tienda.jpg"});
-  r=await pg.evaluate(()=>{const t=Array.from(document.querySelectorAll(".t3x-ticket"));return {n:t.length,titulo:document.querySelector(".t3x-tie h2").innerText,saldo:document.querySelector(".t3x-saldo b").innerText,
+  r=await pg.evaluate(()=>{const c=Array.from(document.querySelectorAll(".t3x-cosa")),t=document.querySelector(".t3x-tie");return {titulo:t.querySelector("h2").innerText,saldo:document.querySelector(".t3x-saldo b").innerText,
+    tickets:document.querySelectorAll(".t3x-ticket").length,palos:Array.from(document.querySelectorAll(".t3x-tie-palo")).map(x=>x.innerText.replace(/\s+/g," ").trim()),nota:!!document.querySelector(".t3x-tie-nota"),pie:!!document.querySelector(".t3x-ped-pie"),
+    habla:/talonario|vida real|whatsapp|pedidos|pediste|canje/i.test(t.innerText),cosas:c.length,lejos:c.filter(x=>x.querySelector(".t3x-cosa-lejos")).length,precios:c.map(x=>+((x.querySelector(".t3x-cosa-precio")||{}).textContent||"").replace(/\D/g,"")),
+    links:t.querySelectorAll("a[href]").length,config:T3.config.tienda.talonario,viejo:localStorage.getItem("pv-t3-pedidos")};});
+  chequear("la pestaña verde es la tienda y ya no tiene talonario (lo sacó Mati el 30/11): un solo estante, el de Ponyta",/la tienda/i.test(r.titulo)&&r.saldo==="0"&&r.tickets===0&&!r.nota&&!r.pie&&!r.habla&&r.palos.length===1&&/^Para Ponyta/i.test(r.palos[0])&&r.config===false,r);
+  chequear("nada es gratis, sin puntos nada queda al alcance y nada manda nada con un toque",r.cosas>=12&&r.lejos===r.cosas&&r.precios.every(p=>p>0)&&r.links===0,r);
+  await pg.click('.t3x-cosa[data-id="anteojos"]');await pg.waitForTimeout(700);
+  r=await pg.evaluate(()=>({hoja:!!document.querySelector(".t3x-compra.t3x-ver"),txt:((document.querySelector(".t3x-compra-papel")||{}).innerText||"").replace(/\s+/g," "),comprar:!!document.querySelector('.t3x-compra [data-tie="comprar"]'),wa:document.querySelectorAll('.t3x-compra a[href*="wa.me"]').length,L:T3.leer("tienda",null)}));
+  await pg.screenshot({path:S+"b-sin-puntos.jpg"});
+  chequear("sin puntos, una prenda dice cuánto falta y no ofrece comprarla",r.hoja&&/te faltan 60/i.test(r.txt)&&!r.comprar&&r.wa===0&&(r.L===null||!Object.keys(r.L.cosas||{}).length),r);
+  await pg.click('.t3x-compra [data-tie="cerrar"]');await pg.waitForTimeout(400);
+
+  console.log("EL TALONARIO QUEDÓ GUARDADO (si un día vuelve: CONFIG.t3.tienda.talonario)");
+  await pg.evaluate(()=>{T3.config.tienda.talonario=true;});
+  await pg.evaluate(()=>T3.cuaderno.abrir("tcg"));await pg.waitForTimeout(1500);
+  await pg.evaluate(()=>T3.cuaderno.abrir("pedidos"));await pg.waitForTimeout(1300);
+  r=await pg.evaluate(()=>{const t=Array.from(document.querySelectorAll(".t3x-ticket"));return {n:t.length,palos:Array.from(document.querySelectorAll(".t3x-tie-palo")).map(x=>x.innerText.replace(/\s+/g," ").trim()),
     links:t.filter(x=>x.hasAttribute("href")).length,lejos:t.filter(x=>x.classList.contains("t3x-ticket-lejos")).length,precios:t.map(x=>+x.querySelector(".t3x-ticket-talon b").textContent),
-    pie:document.querySelector(".t3x-ped-pie").innerText,cosas:document.querySelectorAll(".t3x-cosa").length,viejo:localStorage.getItem("pv-t3-pedidos")};});
-  chequear("la pestaña verde es la tienda: diez tickets con precio, ninguno gratis y ninguno al alcance sin puntos",r.n===10&&/la tienda/i.test(r.titulo)&&r.saldo==="0"&&r.links===0&&r.lejos===10&&r.precios.every(p=>p>0)&&/todavía no pediste nada/.test(r.pie)&&r.cosas>=12,r);
+    pie:(document.querySelector(".t3x-ped-pie")||{}).innerText||"",cosas:document.querySelectorAll(".t3x-cosa").length};});
+  chequear("prendido, aparece arriba de lo de Ponyta: diez tickets con precio, ninguno gratis y ninguno al alcance sin puntos",r.n===10&&r.palos.length===2&&/^El talonario/i.test(r.palos[0])&&/^Para Ponyta/i.test(r.palos[1])&&r.links===0&&r.lejos===10&&r.precios.every(p=>p>0)&&/todavía no pediste nada/.test(r.pie)&&r.cosas>=12,r);
   await pg.click('.t3x-ticket[data-id="mimos"]');await pg.waitForTimeout(700);
   r=await pg.evaluate(()=>({hoja:!!document.querySelector(".t3x-compra.t3x-ver"),txt:((document.querySelector(".t3x-compra-papel")||{}).innerText||"").replace(/\s+/g," "),canjear:!!document.querySelector('.t3x-compra [data-tie="pedir"]'),wa:document.querySelectorAll('.t3x-compra a[href*="wa.me"]').length,L:T3.leer("tienda",null)}));
-  await pg.screenshot({path:S+"b-sin-puntos.jpg"});
   chequear("sin puntos, el ticket dice cuánto falta y no ofrece canjear ni manda nada",r.hoja&&/te faltan 40/i.test(r.txt)&&!r.canjear&&r.wa===0&&(r.L===null||!r.L.n),r);
   await pg.click('.t3x-compra [data-tie="cerrar"]');await pg.waitForTimeout(400);
   chequear("sin errores de JavaScript",errores.length===0,errores);

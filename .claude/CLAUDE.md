@@ -26,8 +26,9 @@ su iPhone. **Todo lo que entra a `main` le llega a ella en minutos.**
   Un día sin `actividad` no tiene juego. **En diciembre de 2026 todos dicen `eventoApagado` y `actividadApagada`**: están
   apagados a propósito (ver "La quema y diciembre").
 - `CONFIG.t3`: la temporada actual, "el cuaderno" (1/10/2026 → 1/1/2027): `pin`, `estreno`, `whatsapp`,
-  `tcg` (`premio`, `duelosPorDia`, `puntosPorVictoria`), `tienda` (`precios`: pisa cualquier precio), `herraduras`
-  (`cada`, `puntos`), `pedidos` (talonario propio), datos del cumple del 16/12, etc.
+  `tcg` (`premio`, `duelosPorDia`, `puntosPorVictoria`), `tienda` (`talonario`: hoy en `false`, lo sacó Mati;
+  `precios`: pisa cualquier precio), `herraduras` (`cada`, `puntos`), `pedidos` (un talonario propio, si vuelve),
+  datos del cumple del 16/12, etc.
 - Scripts del `<body>`: el motor viejo con los juegos (`montarAlgo(a)`) y el cuaderno (`T3.*`: ponyta, mapa,
   adviento, maquina, eventos con `T3.registrarEvento`, cuaderno). Vienen minificados en líneas larguísimas:
   conviene buscar con Python y reemplazar cadenas exactas con `assert h.count(viejo) == 1`.
@@ -262,13 +263,17 @@ y con 10 cartas se juega un duelo contra "el programador". Todo está en los EXT
 La pestaña verde ("Tienda") es donde se gastan los MafiaPoints. **Nada es gratis** (pedido de Mati); lo único que no se
 paga son los dos regalos del adviento (el casco y los guantes: ver "El adviento"), que tampoco se venden. Los MafiaPoints
 se ganan en los duelos y, en diciembre, en las ventanitas que se juegan (la ruleta, los penales, la Generala). Todo en los EXTRAS:
-- `T3.tienda`: el **talonario** (pedidos de la vida real: se canjea, se cobra y se abre WhatsApp con el pedido
-  numerado) y la **vidriera de Ponyta**. Antes de gastar siempre aparece una hoja para confirmar. Guarda en
-  `pv-t3-tienda` (`cosas`, `puesto`, `n`, `log`). Para cambiar un precio: buscar "PARA CAMBIAR UN PRECIO", o pisarlo en
-  `CONFIG.t3.tienda.precios`.
-- Precios que dictó Mati: mimos 40, masajitos 100, helado 250, camiseta de Racing 600, modo Pou 1000,
-  "Subite a la Franconeta" 2000, "Sorpresa" 5000. El resto los puso Claude (accesorios de 60 a 200, tickets de 20 a
-  500). Con 20 puntos por día como máximo, lo caro lleva meses: Mati lo sabe.
+- `T3.tienda`: hoy tiene un solo estante, la **vidriera de Ponyta**. Antes de gastar siempre aparece una hoja para
+  confirmar. Guarda en `pv-t3-tienda` (`cosas`, `puesto`, `n`, `log`). Para cambiar un precio: buscar "PARA CAMBIAR UN
+  PRECIO", o pisarlo en `CONFIG.t3.tienda.precios`.
+- **El talonario lo sacó Mati el 30/11/2026**, el día antes del estreno ("de tienda sacá el talonario"). Eran los pedidos
+  de la vida real (mimos, masajitos, helado…: se canjeaba uno, se cobraba y se abría WhatsApp con el pedido numerado).
+  Quedó **guardado y apagado**, como lo de diciembre: no se dibuja, pero su código y sus tickets siguen en `T3.tienda`.
+  Vuelve con `CONFIG.t3.tienda.talonario: true` (aparece arriba de lo de Ponyta); `b`, `f` y `g` lo prenden a mano para
+  probar que sigue andando. Los vales del adviento (2, 14 y 22) son otra cosa y siguen.
+- Precios que dictó Mati: camiseta de Racing 600, modo Pou 1000, "Subite a la Franconeta" 2000, "Sorpresa" 5000 (y, del
+  talonario guardado, mimos 40, masajitos 100 y helado 250). El resto los puso Claude (accesorios de 60 a 200; tickets de
+  20 a 500). Con 20 puntos por día como máximo, lo caro lleva meses: Mati lo sabe.
 - `T3.ropa`: lo que Ponyta lleva puesto (una cosa por lugar: cuerpo, cuello, cara, juguete, cartel, cabeza), en su
   solapa, en el señalador y en el dibujo a lápiz de las hojas. Hay prendas "de pegar encima" (sombreros, anteojos…; pueden
   llevar texto escrito a mano, e ir detrás de ella con `atras`), "del cuerpo" (camisetas: se pintan adentro del dibujo,
@@ -336,7 +341,10 @@ se ganan en los duelos y, en diciembre, en las ventanitas que se juegan (la rule
   duerme de noche) fijan `T3.ahora` y `T3.esDeNoche`, como `f`.
 - Diferencias de Safari que ya mordieron: `document.lastModified` viene en UTC (no en hora local), y
   `backface-visibility` falla en el WebKit de Linux del laboratorio (en el iPhone de verdad anda: lo confirmó
-  Mati el 19/11). Por las dudas, las cartas se dan vuelta cambiando `visibility` a mitad del giro.
+  Mati el 19/11). Por las dudas, las cartas se dan vuelta cambiando `visibility` a mitad del giro. Por lo mismo, en las
+  capturas de WebKit del laboratorio una ventanita cerrada del adviento se ve como un contorno pálido, sin su número (se
+  le ve el dorso de la puerta): pasa en todos los escenarios y no es un error de la app (Mati repasó el calendario en su
+  iPhone el 25 y 26/11 y ahí las puertas se ven bien).
 - El WebKit del laboratorio dibuja sin placa de video: con un `filter` sobre un bloque grande o un `backdrop-filter`
   en pantalla se quedó trabado casi 5 segundos (la primera versión de la explosión del duelo los usaba y se le
   sacaron: 25/11/2026; sin ellos, la misma medición da de 15 a 20 cuadros por segundo durante las explosiones y unos

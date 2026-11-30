@@ -233,7 +233,7 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("al comprar con el cupón paga 420 (430 − 420 = 10) y la camiseta es suya",r.mp===10&&r.mia&&/pagaste 420 en vez de 600/.test(r.hoja),r);
   chequear("el cupón se gasta: queda anotado en qué y no se puede usar otra vez",r.cupon===null&&!!r.usado&&r.usado.que==="Camiseta de Racing"&&r.usado.antes===600&&r.usado.pago===420&&r.usado.pct===30&&r.canjes["2026-12-13"]==="2026-12-14"&&r.stats===1,r);
   await tocar('.t3x-compra [data-tie="cerrar"]');
-  await tocar('[data-tie="ticket"][data-id="mimos"]');
+  await tocar('[data-tie="cosa"][data-id="boina"]');
   r=await hoja();
   chequear("después, la tienda ya no lo ofrece",!!r&&!r.botones.includes("cupon")&&await pg.evaluate(()=>!document.querySelector(".t3x-tie-cupon")),r);
   await tocar('.t3x-compra [data-tie="cerrar"]');
@@ -250,14 +250,20 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
 
-  /* también sirve para un pedido del talonario (y el mensaje de WhatsApp lo aclara) */
+  /* el talonario quedó guardado (lo sacó Mati el 30/11/2026). Si vuelve (CONFIG.t3.tienda.talonario), el cupón también
+     sirve para un pedido, y el mensaje de WhatsApp lo aclara */
   ({ctx,pg,errores}=await abrir(b,base,"2026-12-14",{semilla:semilla("2026-12-14",rango(1,13),{"pv-t3-tcg2":tcg(30)})}));
+  await pg.evaluate(()=>T3.cuaderno.abrir("pedidos"));await pg.waitForTimeout(1300);
+  r=await pg.evaluate(()=>({tickets:document.querySelectorAll('[data-tie="ticket"]').length,aviso:!!document.querySelector(".t3x-tie-cupon"),cosas:document.querySelectorAll('[data-tie="cosa"]').length}));
+  chequear("con el cupón sin usar y sin talonario, la tienda lo ofrece para lo de Ponyta y no muestra tickets",r.tickets===0&&r.aviso&&r.cosas>=12,r);
+  await pg.evaluate(()=>{T3.config.tienda.talonario=true;});
+  await pg.evaluate(()=>T3.cuaderno.abrir("tcg"));await pg.waitForTimeout(1500);
   await pg.evaluate(()=>T3.cuaderno.abrir("pedidos"));await pg.waitForTimeout(1300);
   await pg.evaluate(()=>{const e=document.querySelector('[data-tie="ticket"][data-id="mimos"]');if(e)e.scrollIntoView({block:"center"});});await pg.waitForTimeout(150);
   await pg.click('[data-tie="ticket"][data-id="mimos"]',{force:true});await pg.waitForTimeout(500);
   await pg.click('.t3x-compra [data-tie="cupon"]',{force:true});await pg.waitForTimeout(400);
   r=await pg.evaluate(()=>{const h=document.querySelector(".t3x-compra"),a=h.querySelector('a[data-tie="pedir"]');return {txt:h.querySelector(".t3x-compra-papel").innerText.replace(/\s+/g," ").trim(),wa:a?decodeURIComponent(a.href):""};});
-  chequear("en el talonario también: «mimos» (40) con el cupón sale 28, y el mensaje para Mati lo dice",/sale 40 28 con el cupón/i.test(r.txt)&&/Pedido Nº 0001: .*\(con mi cupón del adviento\)/.test(r.wa),r);
+  chequear("con el talonario prendido también: «mimos» (40) con el cupón sale 28, y el mensaje para Mati lo dice",/sale 40 28 con el cupón/i.test(r.txt)&&/Pedido Nº 0001: .*\(con mi cupón del adviento\)/.test(r.wa),r);
   r=await pg.evaluate(()=>{const P=T3.tienda._prueba,p=P.tickets().filter(x=>x.id==="mimos")[0],n=P.pedir(p,true),L=P.libro();
     return {n:n,mp:T3.tcg.puntos(),cupon:T3.ventanitas.cupon(),usado:T3.ventanitas.cuponUsado(),log:L.log[L.log.length-1]};});
   chequear("al canjearlo cobra 28, lo anota con el cupón y el cupón se gasta",r.n===1&&r.mp===2&&r.cupon===null&&!!r.usado&&r.usado.pago===28&&r.usado.antes===40&&!!r.log&&r.log.p===28&&r.log.cupon===30,r);

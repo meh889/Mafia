@@ -464,10 +464,12 @@ const CONFIG = {
       duelosPorDia: 2,          /* cuántos duelos se pueden jugar por día */
       puntosPorVictoria: 10     /* MafiaPoints por ganar un duelo (perder no da nada) */
     },
-    /* LA TIENDA (pestaña verde): todo se paga con MafiaPoints. Los precios están más abajo, en la lista TICKETS
-       (buscá "PARA CAMBIAR UN PRECIO") y en las PRENDAS de Ponyta; acá se puede pisar cualquiera sin ir a buscarlo. */
+    /* LA TIENDA (pestaña verde): todo se paga con MafiaPoints. Hoy tiene un solo estante, lo de Ponyta. Los precios están
+       más abajo (buscá "PARA CAMBIAR UN PRECIO") y en las PRENDAS de Ponyta; acá se puede pisar cualquiera sin ir a buscarlo. */
     tienda: {
-      precios: {}               /* ej.: { mimos: 30, helado: 200, boina: 90, racing: 500, pou: 800 } */
+      talonario: false,         /* el talonario de pedidos de la vida real (mimos, helado…). Lo sacó Mati el 30/11/2026.
+                                   Con true vuelve a aparecer, arriba de lo de Ponyta */
+      precios: {}               /* ej.: { boina: 90, racing: 500, pou: 800 } (y del talonario, si vuelve: { mimos: 30 }) */
     },
     /* CANJEAR HERRADURAS (en la solapa de Ponyta; deja una por día): cada tantas, un sobre con una nola o tantos puntos */
     herraduras: { cada: 50, puntos: 250 },
@@ -480,8 +482,8 @@ const CONFIG = {
       escondite: "El tesoro son los recuerdos que hicimos en este viaje... Ok no, decime la contraseña y arranca.",
       despues: "Ya sabés qué decirme."      /* el renglón escrito a mano que queda abajo del papel */
     },
-    pedidos: []                 /* talonario propio: [{t:"Mimos", d:"Sin tope.", m:"lo que te llega", p:40}] (p = precio).
-                                   Vacío = los que ya vienen */
+    pedidos: []                 /* (solo si vuelve el talonario: tienda.talonario) uno propio:
+                                   [{t:"Mimos", d:"Sin tope.", m:"lo que te llega", p:40}] (p = precio). Vacío = los que ya vienen */
   },
 
   dias: {
@@ -15193,19 +15195,26 @@ T3.vuelta={pieCarta:pieCarta,enVale:enVale};
    Acá se gastan los MafiaPoints que se ganan en los duelos de
    MafiaTCG (T3.tcg.puntos() y T3.tcg.gastar(n)). Nada es gratis.
 
-   Dos estantes:
-   · EL TALONARIO: pedidos de la vida real. Se canjea uno y se
-     abre WhatsApp con el pedido ya escrito, numerado.
+   Hoy tiene un solo estante:
    · PARA PONYTA: ropa y accesorios (la lista y los dibujos están
      en T3.ropa) y las cosas grandes de ESPECIALES (el modo Pou,
      la Franconeta, la Sorpresa).
 
-   PARA CAMBIAR UN PRECIO: el número "p" de TICKETS, "precio" en
-   ESPECIALES o en las PRENDAS de T3.ropa. También se puede pisar
-   desde CONFIG.t3.tienda.precios: {mimos: 30, boina: 90, pou: 800}.
-   Los precios que dictó Mati (24/11/2026): mimos 40, masajitos 100,
-   helado 250, camiseta de Racing 600, modo Pou 1000, Franconeta
-   2000, Sorpresa 5000. El resto los puso Claude.
+   EL TALONARIO (pedidos de la vida real: se canjeaba uno y se
+   abría WhatsApp con el pedido ya escrito, numerado) LO SACÓ MATI
+   el 30/11/2026, el día antes del estreno: "de tienda sacá el
+   talonario". Quedó guardado y apagado: no se dibuja, pero todo lo
+   suyo sigue acá (TICKETS, pedir, la hoja de confirmar). Vuelve
+   poniendo CONFIG.t3.tienda.talonario en true, y ahí va arriba de
+   lo de Ponyta, como antes.
+
+   PARA CAMBIAR UN PRECIO: "precio" en ESPECIALES o en las PRENDAS
+   de T3.ropa (y el número "p" de TICKETS, si vuelve el talonario).
+   También se puede pisar desde CONFIG.t3.tienda.precios:
+   {boina: 90, pou: 800}.
+   Los precios que dictó Mati (24/11/2026): camiseta de Racing 600,
+   modo Pou 1000, Franconeta 2000, Sorpresa 5000 (y, del talonario,
+   mimos 40, masajitos 100 y helado 250). El resto los puso Claude.
 
    Un talonario propio se arma con CONFIG.t3.pedidos:
    [{t:"título", d:"letra chica", m:"mensaje", p:precio}]
@@ -15224,7 +15233,9 @@ X.DIB.regalo='<rect x="8" y="20" width="32" height="21" rx="2"/><path d="M6 14h3
 X.DIB.bandera='<path d="M11 6v37M11 9c9-4 15 4 26 0v18c-11 4-17-4-26 0"/><path d="M11 18c9-4 15 4 26 0M19.500 7.500v18M28.500 9.500v18"/>';
 X.DIB.cuidar='<path d="M7 32c0-4 6-7 14-7s14 3 14 7-6 7-14 7-14-3-14-7z"/><path d="M9 29c2-6 7-9 12-9s10 3 12 9M15 23l2 5M21 21v6M27 23l-2 5"/><circle cx="38" cy="14" r="4.500"/><circle cx="31" cy="8" r="2.200"/><circle cx="42" cy="24" r="1.600"/>';
 
-/* ---- el talonario: de menor a mayor ---- */
+/* ---- el talonario: de menor a mayor ----
+   Apagado desde el 30/11/2026 (lo sacó Mati): ver arriba. Se pregunta cada vez que se dibuja, así alcanza con CONFIG. */
+function conTalonario(){return CT.talonario===true;}
 var TICKETS=[
   {id:"llamar",   t:"Llamame",                   d:"Cinco minutos. O cincuenta.",        dib:"telefono", p:20},
   {id:"mimos",    t:"Mimos",                     d:"Sin horario. Sin tope.",             dib:"corazon",  p:40},
@@ -15384,6 +15395,7 @@ function pagina(host){
       '<p class="t3x-tie-como">Se ganan en los duelos del TCG: '+(T3.tcg&&T3.tcg.POR_VICTORIA||10)+' por victoria, '+(T3.tcg&&T3.tcg.DUELOS_POR_DIA===1?"un duelo":(T3.tcg&&T3.tcg.DUELOS_POR_DIA||2)+" duelos")+' por día.</p>'+
       (cupon()?'<p class="t3x-tie-cupon"><b>'+cupon().pct+'%</b><span>Tenés el cupón del adviento: vale para una compra, la que quieras. Lo usás al comprar.</span></p>':'')+
 
+      (!conTalonario()?'':
       '<h3 class="t3x-tie-palo">El talonario<small>pedidos de la vida real</small></h3>'+
       '<p class="t3x-tie-nota">Canjeás uno y me llega por WhatsApp. Se cumplen todos. (Casi todos.)</p>'+
       '<div class="t3x-ped-lista">'+tickets().map(function(p){
@@ -15395,7 +15407,7 @@ function pagina(host){
           (veces[p.id]?'<span class="t3x-ticket-veces" aria-label="lo pediste '+veces[p.id]+(veces[p.id]===1?" vez":" veces")+'">×'+veces[p.id]+'</span>':'')+
           '<span class="t3x-ticket-ir">'+(falta?'te faltan '+falta:'canjear<i aria-hidden="true">↗</i>')+'</span></button>';
       }).join("")+'</div>'+
-      '<p class="t3x-ped-pie">'+esc(pie(L))+'</p>'+
+      '<p class="t3x-ped-pie">'+esc(pie(L))+'</p>')+
 
       '<h3 class="t3x-tie-palo">Para Ponyta<small>lo lleva puesto en su solapa</small></h3>'+
       '<div class="t3x-vid">'+cosas().map(function(c){
@@ -15516,6 +15528,7 @@ function pagina(host){
     var que=b.getAttribute("data-tie"),id=b.getAttribute("data-id");
     if(que==="duelos"){try{T3.cuaderno.abrir("tcg");}catch(e){}return;}
     if(que==="ticket"){
+      if(!conTalonario())return;
       var p=tickets().filter(function(x){return x.id===id;})[0];
       if(p)verTicket(p);
       return;
@@ -15541,7 +15554,7 @@ function pagina(host){
 }
 
 T3.tienda={activo:function(){return X.estrenado();},pagina:pagina,tiene:tiene,regalar:regalar,
-  _prueba:{tickets:tickets,cosas:cosas,libro:libro,mensaje:mensaje,pedir:pedir,comprar:comprar,saldo:saldo,cupon:cupon,rebajado:rebajado,LL:LL,ESPECIALES:ESPECIALES}};
+  _prueba:{conTalonario:conTalonario,tickets:tickets,cosas:cosas,libro:libro,mensaje:mensaje,pedir:pedir,comprar:comprar,saldo:saldo,cupon:cupon,rebajado:rebajado,LL:LL,ESPECIALES:ESPECIALES}};
 /* el cuaderno la conoce por su nombre viejo: la pestaña sigue siendo "pedidos" */
 T3.pedidos=T3.tienda;
 })();

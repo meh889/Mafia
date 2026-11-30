@@ -35,24 +35,44 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
     const cfg=T3.config.tienda;out.hayConfig=!!cfg&&typeof cfg.precios==="object";
     if(out.hayConfig){cfg.precios.mimos=30;cfg.precios.boina=90;out.pisado=[de(P.tickets(),"mimos").p,de(P.cosas(),"boina").precio];delete cfg.precios.mimos;delete cfg.precios.boina;out.vuelve=de(P.tickets(),"mimos").p;}
     out.config={duelos:T3.tcg.DUELOS_POR_DIA,victoria:T3.tcg.POR_VICTORIA,cfg:T3.config.tcg};
+    out.talonario={config:T3.config.tienda.talonario,prendido:P.conTalonario()};
     return out;
   });
-  chequear("los precios que dictó Mati: mimos 40, masajitos 100, helado 250, camiseta de Racing 600, modo Pou 1000, Franconeta 2000, Sorpresa 5000",
+  chequear("el talonario está apagado en CONFIG (lo sacó Mati el 30/11): la tienda es solo lo de Ponyta",r.talonario.config===false&&r.talonario.prendido===false,r.talonario);
+  chequear("los precios que dictó Mati: camiseta de Racing 600, modo Pou 1000, Franconeta 2000, Sorpresa 5000 (y, guardados con el talonario, mimos 40, masajitos 100 y helado 250)",
     r.mati.mimos===40&&r.mati.masajitos===100&&r.mati.helado===250&&r.mati.racing===600&&r.mati.pou===1000&&r.mati.franconeta===2000&&r.mati.sorpresa===5000,r.mati);
   chequear("se llaman como él los nombró",r.nombres.franconeta==="Subite a la Franconeta"&&r.nombres.sorpresa==="Sorpresa"&&r.nombres.pou==="Modo Pou"&&r.nombres.racing==="Camiseta de Racing",r.nombres);
-  chequear("nada es gratis: todo lo de la tienda tiene precio",r.gratis.length===0&&r.tickets.length===10&&r.cosas.length>=12,[r.gratis,r.tickets,r.cosas]);
-  chequear("el talonario va de menor a mayor y termina en el comodín",r.ordenados&&r.comodin==="comodin",r.tickets);
+  chequear("nada es gratis: todo lo de la tienda tiene precio (también los tickets guardados)",r.gratis.length===0&&r.tickets.length===10&&r.cosas.length>=12,[r.gratis,r.tickets,r.cosas]);
+  chequear("el talonario guardado va de menor a mayor y termina en el comodín",r.ordenados&&r.comodin==="comodin",r.tickets);
   chequear("cada prenda tiene nombre, lugar, precio, género y dibujo, y todas están en la vidriera",r.prendasMalas.length===0&&r.sinOrden.length===0,[r.prendasMalas,r.sinOrden]);
   chequear("un precio se puede pisar desde CONFIG.t3.tienda.precios",r.hayConfig&&r.pisado.join()==="30,90"&&r.vuelve===40,r);
   chequear("en CONFIG: dos duelos por día y 10 puntos por victoria",r.config.duelos===2&&r.config.victoria===10&&r.config.cfg.duelosPorDia===2&&r.config.cfg.puntosPorVictoria===10,r.config);
 
-  console.log("EL TALONARIO, CON 300 MAFIAPOINTS");
+  console.log("LA TIENDA, CON 300 MAFIAPOINTS (sin talonario: así la ve ella)");
   await aTienda(pg);
   await pg.screenshot({path:S+"f-tienda.jpg"});
-  r=await pg.evaluate(()=>{const t=Array.from(document.querySelectorAll(".t3x-ticket"));return {titulo:document.querySelector(".t3x-tie h2").innerText,saldo:document.querySelector(".t3x-saldo b").innerText,como:document.querySelector(".t3x-tie-como").innerText,
-    lejos:t.filter(x=>x.classList.contains("t3x-ticket-lejos")).map(x=>x.getAttribute("data-id")),links:t.filter(x=>x.hasAttribute("href")).length,
-    pestana:(document.querySelector('[data-pest="pedidos"]')||{}).innerText,pie:document.querySelector(".t3x-ped-pie").innerText};});
+  r=await pg.evaluate(()=>{const c=Array.from(document.querySelectorAll(".t3x-cosa")),t=document.querySelector(".t3x-tie");return {titulo:t.querySelector("h2").innerText,saldo:document.querySelector(".t3x-saldo b").innerText,como:document.querySelector(".t3x-tie-como").innerText,
+    pestana:(document.querySelector('[data-pest="pedidos"]')||{}).innerText,tickets:document.querySelectorAll(".t3x-ticket").length,palos:Array.from(document.querySelectorAll(".t3x-tie-palo")).map(x=>x.innerText.replace(/\s+/g," ").trim()),
+    sobra:!!document.querySelector(".t3x-tie-nota, .t3x-ped-pie, .t3x-ped-lista"),habla:/talonario|vida real|whatsapp|pedidos|pediste|canje/i.test(t.innerText),links:t.querySelectorAll("a[href]").length,
+    lejos:c.filter(x=>x.querySelector(".t3x-cosa-lejos")).map(x=>x.getAttribute("data-id")),cerca:c.filter(x=>!x.querySelector(".t3x-cosa-lejos")).length,
+    arriba:Math.round(document.querySelector(".t3x-tie-palo").getBoundingClientRect().top-document.querySelector(".t3x-tie-como").getBoundingClientRect().bottom)};});
   chequear("la pestaña verde es la tienda y muestra los MafiaPoints",/tienda/i.test(r.pestana)&&/la tienda/i.test(r.titulo)&&r.saldo==="300"&&/10 por victoria, 2 duelos por día/i.test(r.como),r);
+  chequear("no hay talonario: ni tickets, ni su nota, ni su pie; el único estante es el de Ponyta y nada habla de pedidos",r.tickets===0&&!r.sobra&&!r.habla&&r.palos.length===1&&/^Para Ponyta/i.test(r.palos[0])&&r.links===0,r);
+  chequear("lo de Ponyta arranca enseguida, abajo de la cuenta de los puntos (no queda un hueco donde estaba el talonario)",r.arriba>=8&&r.arriba<=70,r.arriba);
+  chequear("marca lo que todavía no alcanza (más de 300): la camiseta, el modo Pou, la Franconeta y la Sorpresa",r.lejos.join()==="racing,pou,franconeta,sorpresa"&&r.cerca>=8,r);
+  r=await pg.evaluate(()=>{const P=T3.tienda._prueba;document.querySelector(".t3x-tie").insertAdjacentHTML("beforeend",'<button type="button" data-tie="ticket" data-id="mimos" id="colado">x</button>');document.getElementById("colado").click();
+    const abrio=!!document.querySelector(".t3x-compra");document.getElementById("colado").remove();return {abrio:abrio};});
+  chequear("y aunque algo pidiera un ticket, apagado no abre nada",r.abrio===false,r);
+
+  console.log("EL TALONARIO QUEDÓ GUARDADO: prendido a mano (CONFIG.t3.tienda.talonario), con 300 MafiaPoints");
+  await pg.evaluate(()=>{T3.config.tienda.talonario=true;});
+  await pg.evaluate(()=>T3.cuaderno.abrir("tcg"));await pg.waitForTimeout(1500);
+  await aTienda(pg);
+  await pg.screenshot({path:S+"f-talonario.jpg"});
+  r=await pg.evaluate(()=>{const t=Array.from(document.querySelectorAll(".t3x-ticket"));return {palos:Array.from(document.querySelectorAll(".t3x-tie-palo")).map(x=>x.innerText.replace(/\s+/g," ").trim()),
+    lejos:t.filter(x=>x.classList.contains("t3x-ticket-lejos")).map(x=>x.getAttribute("data-id")),links:t.filter(x=>x.hasAttribute("href")).length,n:t.length,
+    pie:document.querySelector(".t3x-ped-pie").innerText};});
+  chequear("prendido, vuelve arriba de lo de Ponyta, con sus diez tickets",r.n===10&&r.palos.length===2&&/^El talonario/i.test(r.palos[0])&&/^Para Ponyta/i.test(r.palos[1])&&/todavía no pediste nada/.test(r.pie),r);
   chequear("marca lo que todavía no alcanza (más de 300) y ningún ticket manda nada con un solo toque",r.lejos.join()==="mila,sushi,comodin"&&r.links===0,r);
   await tocar(pg,'.t3x-ticket[data-id="mimos"]');
   r=await hoja(pg);
@@ -81,8 +101,9 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   await pg.evaluate(()=>T3.cuaderno.abrir("tcg"));await pg.waitForTimeout(1500);
   r=await pg.evaluate(()=>({puntos:(document.querySelector(".mq-puntos b")||{}).innerText,link:!!document.querySelector('.mq-a-tienda[data-tcg="tienda"]')}));
   chequear("la pestaña del TCG muestra el mismo saldo y lleva a la tienda",r.puntos==="260"&&r.link,r);
+  await pg.evaluate(()=>{T3.config.tienda.talonario=false;});   /* se apaga de nuevo: la vidriera se prueba como la ve ella */
   await pg.click(".mq-a-tienda",{force:true});await pg.waitForTimeout(1900);
-  chequear("(de vuelta en la tienda)",await pg.evaluate(()=>!!document.querySelector(".t3x-tie")));
+  chequear("(de vuelta en la tienda, otra vez sin talonario)",await pg.evaluate(()=>!!document.querySelector(".t3x-tie")&&!document.querySelector(".t3x-ticket")));
 
   console.log("LA VIDRIERA DE PONYTA");
   await tocar(pg,'.t3x-cosa[data-id="boina"]');
@@ -118,7 +139,7 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   chequear("y por adentro tampoco se compra sin puntos",r.compra===false&&!r.tiene&&r.mp===0,r);
   await pg.reload();await pg.waitForFunction(()=>window.T3&&document.querySelector(".t3-cuaderno-hoja"),null,{timeout:15000});await pg.waitForTimeout(1800);
   l=await libro(pg);
-  chequear("todo queda guardado al recargar: puntos, compras, lo que lleva puesto y los pedidos",l.mp===0&&l.L.n===1&&Object.keys(l.L.cosas).sort().join()==="anteojos,boina,bonete"&&l.L.puesto.cabeza==="bonete"&&l.L.puesto.cara==="anteojos"&&(await dije()).sort().join()==="anteojos,bonete",l);
+  chequear("todo queda guardado al recargar: puntos, compras, lo que lleva puesto y el pedido que se hizo con el talonario prendido",l.mp===0&&l.L.n===1&&Object.keys(l.L.cosas).sort().join()==="anteojos,boina,bonete"&&l.L.puesto.cabeza==="bonete"&&l.L.puesto.cara==="anteojos"&&(await dije()).sort().join()==="anteojos,bonete",l);
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
 

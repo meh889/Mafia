@@ -45,7 +45,7 @@ ch("pesa menos que el límite de un push (4 KB)",det.body.length<4000,det.body.l
   const VIVA="https://web.push.apple.com/viva",MUERTA="https://web.push.apple.com/muerta";
   const dicho=[],log=console.log;
   const enviar=async(s)=>{if(s.endpoint===MUERTA){const e=new Error("gone");e.statusCode=410;throw e;}return {statusCode:201};};
-  const correr=async(subs)=>{Object.assign(process.env,{PRUEBA:"true",TEXTO:"",SECO:"",VAPID_PRIVADA:llaves.privada,SUSCRIPCIONES:subs.join("\n")});process.exitCode=0;
+  const correr=async(subs)=>{Object.assign(process.env,{PRUEBA:"true",TEXTO:"",SECO:"",VAPID_PRIVADA:llaves.privada,PUBLICA_PRUEBA:llaves.publica,SUSCRIPCIONES:subs.join("\n")});process.exitCode=0;
     console.log=(...a)=>dicho.push(a.join(" "));let r;try{r=await A.main(enviar);}finally{console.log=log;}const c=process.exitCode;process.exitCode=0;return {r,c};};
   const todo=await correr([cod(VIVA)]);
   ch("si a todos les llega, la corrida termina bien",todo.r&&todo.r.enviados===1&&todo.r.fallidos===0&&!todo.c,todo);

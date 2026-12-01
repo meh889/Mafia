@@ -84,6 +84,31 @@ function suscripciones(crudo) {
   trozos(crudo).forEach((t) => { const s = leerCodigo(t); if (s && !vistos[s.endpoint]) { vistos[s.endpoint] = 1; subs.push(s); } });
   return subs;
 }
+/* la llave privada: como el código, puede llegar con algo de más al pegarla desde el celular. Se prueba cada tira con
+   forma de llave y se queda con la que corresponde a PUBLICA (así no hay forma de equivocarse de pedazo). */
+/* las pruebas (d-envio) usan un par de llaves propio */
+function publica() { return process.env.PUBLICA_PRUEBA || PUBLICA; }
+function llavePrivada(crudo) {
+  const c = String(crudo || "").replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, " ");
+  const crypto = require("crypto");
+  for (const t of c.match(/[A-Za-z0-9_-]{40,46}/g) || []) {
+    try {
+      const b = Buffer.from(t, "base64url");
+      if (b.length !== 32) continue;
+      const e = crypto.createECDH("prime256v1"); e.setPrivateKey(b);
+      if (e.getPublicKey().toString("base64url") === publica()) return t;
+    } catch (e) { /* no es */ }
+  }
+  return "";
+}
+function porQueLaLlave(crudo) {
+  const c = String(crudo || "").trim();
+  if (!c) return "AVISOS_VAPID_PRIVADA está vacío";
+  const tiras = (c.match(/[A-Za-z0-9_-]{20,}/g) || []).map((t) => t.length);
+  return "AVISOS_VAPID_PRIVADA no tiene la llave que va con la app (" + c.length + " caracteres en total" +
+    (tiras.length ? "; pedazos con forma de llave de " + tiras.join(", ") + " caracteres" : "") +
+    "; la llave entera son 43 seguidos" + (c.includes("MAFIAPUSH1") || c.length > 300 ? "; parece un código de celular: ¿quedaron los dos secrets cruzados?" : ": ¿se cambió alguna letra al pegarla?") + ")";
+}
 /* por qué no se pudo leer: sin mostrar el secret (solo largos y formas) */
 function diagnostico(crudo, privada) {
   const c = String(crudo || ""), out = [];
@@ -120,15 +145,17 @@ async function main(enviar) {
   console.log(f + ": «" + cuerpo + "»");
   if (seco) { console.log("(en seco: no se manda)"); return; }
 
-  const privada = String(process.env.VAPID_PRIVADA || "").trim();
+  const privada = llavePrivada(process.env.VAPID_PRIVADA);
   const subs = suscripciones(process.env.SUSCRIPCIONES);
   if (!privada || !subs.length) {
-    console.log("No mando nada: falta " + [!privada ? "el secret AVISOS_VAPID_PRIVADA" : "", !subs.length ? "algún código válido en AVISOS_SUSCRIPCIONES" : ""].filter(Boolean).join(" y ") + ".");
-    diagnostico(process.env.SUSCRIPCIONES, privada).forEach((d) => console.log("  · " + d));
+    console.log("No mando nada: falta " + [!privada ? "la llave en AVISOS_VAPID_PRIVADA" : "", !subs.length ? "algún código válido en AVISOS_SUSCRIPCIONES" : ""].filter(Boolean).join(" y ") + ".");
+    if (!privada) console.log("  · " + porQueLaLlave(process.env.VAPID_PRIVADA));
+    if (!subs.length) diagnostico(process.env.SUSCRIPCIONES, "").forEach((d) => console.log("  · " + d));
+    process.exitCode = 1;   /* en rojo: así GitHub avisa por mail que algo falta */
     return;
   }
   if (!enviar) enviar = require("web-push").sendNotification;
-  const opciones = { vapidDetails: { subject: SITIO, publicKey: PUBLICA, privateKey: privada }, TTL: 12 * 3600, urgency: "normal", topic: "mafiapp-hoja" };
+  const opciones = { vapidDetails: { subject: SITIO, publicKey: publica(), privateKey: privada }, TTL: 12 * 3600, urgency: "normal", topic: "mafiapp-hoja" };
   let bien = 0;
   for (let i = 0; i < subs.length; i++) {
     const donde = "celular " + (i + 1) + " (" + new URL(subs[i].endpoint).host + ")";
@@ -150,4 +177,4 @@ async function main(enviar) {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e && e.message || e); process.exit(1); });
-module.exports = { decidir, suscripciones, diagnostico, carga, leerHoja, PUBLICA, main };
+module.exports = { decidir, suscripciones, diagnostico, llavePrivada, carga, leerHoja, PUBLICA, main };

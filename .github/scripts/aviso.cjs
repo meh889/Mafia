@@ -66,7 +66,11 @@ function decidir(f, dia, estreno) {
    del código, espacios invisibles y texto de más alrededor (como el "🔔 Activé los avisos…" del WhatsApp). */
 function trozos(crudo) {
   const limpio = String(crudo || "").replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, "");
-  return limpio.split("MAFIAPUSH1:").slice(1).map((t) => (/^[A-Za-z0-9_-]*/.exec(t) || [""])[0]);
+  /* lo que viene después de cada «MAFIAPUSH1:» (sin importar mayúsculas ni qué dos puntos puso el teclado) y, por si el
+     prefijo llegó cambiado, cualquier tira larga que pueda ser un código */
+  const t = limpio.split(/mafiapush1[:：﹕꞉]?/i).slice(1).map((x) => (/^[A-Za-z0-9_-]*/.exec(x) || [""])[0]);
+  (limpio.match(/[A-Za-z0-9_-]{100,}/g) || []).forEach((x) => t.push(x.replace(/^mafiapush1/i, "")));
+  return t;
 }
 function leerCodigo(t) {
   try {
@@ -85,9 +89,9 @@ function diagnostico(crudo, privada) {
   const c = String(crudo || ""), out = [];
   if (!c.trim()) out.push("AVISOS_SUSCRIPCIONES está vacío");
   else {
-    const t = trozos(c);
-    if (!t.length) out.push("AVISOS_SUSCRIPCIONES no tiene ningún «MAFIAPUSH1:» (" + c.trim().length + " caracteres" + (/^[A-Za-z0-9_-]{40,60}$/.test(c.trim()) ? "; parece la llave privada: ¿quedaron los dos secrets cruzados?" : "") + ")");
-    t.forEach((x, i) => { if (!leerCodigo(x)) out.push("el código " + (i + 1) + " está incompleto o cortado (" + x.length + " caracteres; uno entero de iPhone tiene unos 470)"); });
+    const t = trozos(c), llave = /^[A-Za-z0-9_-]{40,60}$/.test(c.trim());
+    if (!t.length) out.push("AVISOS_SUSCRIPCIONES no tiene nada con forma de código (" + c.trim().length + " caracteres" + (llave ? "; parece la llave privada: ¿quedaron los dos secrets cruzados?" : "; empieza con «" + c.trim().slice(0, 12) + "»") + ")");
+    else out.push("no pude leer ninguno de los " + t.length + " pedazos con forma de código (el más largo tiene " + Math.max.apply(null, t.map((x) => x.length)) + " caracteres; uno entero de iPhone tiene unos 440 después de «MAFIAPUSH1:»): ¿está cortado?");
   }
   const p = String(privada || "").trim();
   if (p && !/^[A-Za-z0-9_-]{42,44}$/.test(p)) out.push("AVISOS_VAPID_PRIVADA no tiene la forma de la llave (" + p.length + " caracteres; tiene que tener 43" + (p.includes("MAFIAPUSH1") ? "; tiene un código MAFIAPUSH1 adentro: ¿quedaron cruzados?" : "") + ")");

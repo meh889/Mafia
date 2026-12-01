@@ -362,6 +362,15 @@ se ganan en los duelos y, en diciembre, en las ventanitas que se juegan (la rule
 - `.github/workflows/aviso.yml` corre todos los días 12:17 UTC y ejecuta `.github/scripts/aviso.cjs`,
   que lee la hoja de hoy en `index.html`; si no hay nada cargado no manda. En diciembre (sin cartas ni juegos) avisa de
   la ventanita del día (del 1 al 24) o del sobre de MafiaTCG (del 25 al 31).
+- **Ojo con la hora: GitHub lo dispara muy tarde.** Está puesto a las 12:17 UTC (9:17 de acá), pero del 17 al 29/11/2026
+  arrancó todos los días entre las 19:27 y las 00:01 UTC: entre 7 y 12 horas después, a la tarde o a la noche de acá
+  (`gh run list -R meh889/Mafia --workflow aviso.yml` muestra a qué hora corrió de verdad). Mati está avisado (30/11). Si
+  quiere el aviso a la mañana no alcanza con correr el horario: hay que cambiar cómo se dispara (varios horarios y que
+  mande una sola vez por día, pasada cierta hora; o dispararlo desde afuera con `gh workflow run aviso.yml`).
+- Los secrets los cargó Mati el 1/12/2026 (la suscripción es la del iPhone de Sofi; el código se lo mandó ella por WhatsApp).
+  El script lee los códigos aunque vengan con lo que se cuela al copiar y pegar (el texto del WhatsApp, saltos de renglón
+  en el medio, espacios invisibles) y no repite un celular pegado dos veces. Si igual no puede leer, el registro dice por
+  qué sin mostrar el secret (vacío, cortado, o los dos secrets cruzados).
 - Secrets del repo: `AVISOS_VAPID_PRIVADA` (la llave) y `AVISOS_SUSCRIPCIONES` (códigos `MAFIAPUSH1:…`,
   uno por renglón; los da la app al activar los avisos).
 - Mandar uno a mano: `gh workflow run aviso.yml -R meh889/Mafia --ref main -f texto="…"` (o `-f prueba=true`).

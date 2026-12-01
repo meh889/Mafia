@@ -61,18 +61,37 @@ function decidir(f, dia, estreno) {
   return { body: elegir(["Ya está la hoja de hoy.", "Hoja nueva en el cuaderno. Y un sobre esperando.", "El juego de hoy ya está. El sobre también.", "Hay hoja nueva en el cuaderno."], n) };
 }
 
-/* acepta los códigos MAFIAPUSH1:… (separados por espacios, comas o renglones) */
+/* acepta los códigos MAFIAPUSH1:… (separados por espacios, comas o renglones). Es tolerante con lo que se cuela al
+   copiar y pegar desde el celular (1/12/2026: el primer código pegado no se pudo leer): saltos de renglón en el medio
+   del código, espacios invisibles y texto de más alrededor (como el "🔔 Activé los avisos…" del WhatsApp). */
+function trozos(crudo) {
+  const limpio = String(crudo || "").replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, "");
+  return limpio.split("MAFIAPUSH1:").slice(1).map((t) => (/^[A-Za-z0-9_-]*/.exec(t) || [""])[0]);
+}
+function leerCodigo(t) {
+  try {
+    const o = JSON.parse(Buffer.from(t, "base64url").toString("utf8"));
+    if (o && /^https:\/\//.test(o.e || "") && o.p && o.a) return { endpoint: o.e, keys: { p256dh: o.p, auth: o.a } };
+  } catch (e) { /* código roto */ }
+  return null;
+}
 function suscripciones(crudo) {
-  const subs = [];
-  String(crudo || "").split(/[\s,;]+/).forEach((t) => {
-    const m = /^MAFIAPUSH1:([A-Za-z0-9_-]+)$/.exec(t.trim());
-    if (!m) return;
-    try {
-      const o = JSON.parse(Buffer.from(m[1], "base64url").toString("utf8"));
-      if (o && /^https:\/\//.test(o.e || "") && o.p && o.a) subs.push({ endpoint: o.e, keys: { p256dh: o.p, auth: o.a } });
-    } catch (e) { /* código roto: se ignora */ }
-  });
+  const subs = [], vistos = {};
+  trozos(crudo).forEach((t) => { const s = leerCodigo(t); if (s && !vistos[s.endpoint]) { vistos[s.endpoint] = 1; subs.push(s); } });
   return subs;
+}
+/* por qué no se pudo leer: sin mostrar el secret (solo largos y formas) */
+function diagnostico(crudo, privada) {
+  const c = String(crudo || ""), out = [];
+  if (!c.trim()) out.push("AVISOS_SUSCRIPCIONES está vacío");
+  else {
+    const t = trozos(c);
+    if (!t.length) out.push("AVISOS_SUSCRIPCIONES no tiene ningún «MAFIAPUSH1:» (" + c.trim().length + " caracteres" + (/^[A-Za-z0-9_-]{40,60}$/.test(c.trim()) ? "; parece la llave privada: ¿quedaron los dos secrets cruzados?" : "") + ")");
+    t.forEach((x, i) => { if (!leerCodigo(x)) out.push("el código " + (i + 1) + " está incompleto o cortado (" + x.length + " caracteres; uno entero de iPhone tiene unos 470)"); });
+  }
+  const p = String(privada || "").trim();
+  if (p && !/^[A-Za-z0-9_-]{42,44}$/.test(p)) out.push("AVISOS_VAPID_PRIVADA no tiene la forma de la llave (" + p.length + " caracteres; tiene que tener 43" + (p.includes("MAFIAPUSH1") ? "; tiene un código MAFIAPUSH1 adentro: ¿quedaron cruzados?" : "") + ")");
+  return out;
 }
 function carga(titulo, cuerpo) {
   /* formato "declarativo": iOS 18.4+ lo muestra solo; en los demás lo muestra sw.js */
@@ -101,6 +120,7 @@ async function main(enviar) {
   const subs = suscripciones(process.env.SUSCRIPCIONES);
   if (!privada || !subs.length) {
     console.log("No mando nada: falta " + [!privada ? "el secret AVISOS_VAPID_PRIVADA" : "", !subs.length ? "algún código válido en AVISOS_SUSCRIPCIONES" : ""].filter(Boolean).join(" y ") + ".");
+    diagnostico(process.env.SUSCRIPCIONES, privada).forEach((d) => console.log("  · " + d));
     return;
   }
   if (!enviar) enviar = require("web-push").sendNotification;
@@ -126,4 +146,4 @@ async function main(enviar) {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e && e.message || e); process.exit(1); });
-module.exports = { decidir, suscripciones, carga, leerHoja, PUBLICA, main };
+module.exports = { decidir, suscripciones, diagnostico, carga, leerHoja, PUBLICA, main };

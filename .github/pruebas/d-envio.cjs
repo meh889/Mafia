@@ -10,7 +10,14 @@ const sub={endpoint:"https://web.push.apple.com/QHxyzABC123",keys:{p256dh:cel.ge
 // el código que mandaría la app y su lectura en el script
 const codigo="MAFIAPUSH1:"+Buffer.from(JSON.stringify({e:sub.endpoint,p:sub.keys.p256dh,a:sub.keys.auth})).toString("base64url");
 const leidas=A.suscripciones("basura\n"+codigo+" , MAFIAPUSH1:rotoooo\n"+codigo);
-ch("el script lee los códigos de la app e ignora lo que no sirve",leidas.length===2&&leidas[0].endpoint===sub.endpoint&&leidas[0].keys.auth===sub.keys.auth,leidas);
+ch("el script lee los códigos de la app, ignora lo que no sirve y no repite un celular pegado dos veces",leidas.length===1&&leidas[0].endpoint===sub.endpoint&&leidas[0].keys.auth===sub.keys.auth,leidas);
+{ /* lo que se cuela al copiar y pegar desde el celular (1/12/2026) */
+  const pegado="🔔 Activé los avisos de MafiApp. Esto es para vos:\n\n\u200B"+codigo.slice(0,90)+"\n"+codigo.slice(90,200)+"\r\n"+codigo.slice(200)+"\uFEFF";
+  const l2=A.suscripciones(pegado);
+  ch("lo lee igual con el texto del WhatsApp, saltos de renglón en el medio y espacios invisibles",l2.length===1&&l2[0].endpoint===sub.endpoint,l2);
+  const d1=A.diagnostico(codigo.slice(0,150),"x".repeat(43)),d2=A.diagnostico("y".repeat(43),codigo);
+  ch("si no lo puede leer, dice por qué sin mostrar el secret (cortado, o los dos cruzados)",/incompleto o cortado/.test(d1.join())&&/cruzados/.test(d2.join())&&!d1.join().includes(codigo.slice(11,40))&&!d2.join().includes(codigo.slice(11,40)),[d1,d2]);
+}
 ch("el script trae una llave pública con forma de llave",/^[A-Za-z0-9_-]{87}$/.test(A.PUBLICA)&&Buffer.from(A.PUBLICA,"base64url").length===65);
 const cuerpo=A.carga("MafiApp","Ya está la hoja de hoy.");
 const det=webpush.generateRequestDetails(leidas[0],cuerpo,{vapidDetails:{subject:"https://meh889.github.io/Mafia/",publicKey:llaves.publica,privateKey:llaves.privada},TTL:43200,urgency:"normal",topic:"mafiapp-hoja"});

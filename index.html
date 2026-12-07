@@ -11231,13 +11231,13 @@ var INK="#0d131a";var CONTENIDO_ADVIENTO=[
 /* 7 · el arbolito de Lego lo arma ella, copiando el modelo; cuando lo termina queda en la solapa de Ponyta hasta el 31/12 */
       {tipo:"armar",modelo:"arbolito",texto:"Arbolito de 5×5. No hay que regarlo."},
 /* 8 · elegir la cita. Las opciones las dictó Mati; son para después de ese día, así tiene tiempo de organizar:
-       A, B y C el viernes 11; la D, el sábado 12, con sushitos en casa el viernes (masDia: se escribe solo, "el viernes 11").
-       Lo que elige le llega por WhatsApp. Si abre la ventanita cuando alguna fecha ya pasó, el menú dice "a combinar". */
+       las cuatro el viernes 11 (el 7/12 cambió la D: era "Mega pulga aventurera a algo cool" el sábado 12 con sushitos en
+       casa el viernes, y pasó a ser "Pulga Aventurera", directo el viernes). Lo que elige le llega por WhatsApp. Si abre la ventanita cuando alguna fecha ya pasó, el menú dice "a combinar". */
       {tipo:"cita",ronda:1,opciones:[
         {id:"A",t:"Vecino",dia:"2026-12-11"},
         {id:"B",t:"FranksGrill",dia:"2026-12-11"},
         {id:"C",t:"Taco Box + Via Flaminia",dia:"2026-12-11"},
-        {id:"D",t:"Mega pulga aventurera a algo cool",dia:"2026-12-12",mas:"y sushitos chill en casa",masDia:"2026-12-11"}]},
+        {id:"D",t:"Pulga Aventurera",dia:"2026-12-11"}]},
 /* 9*/{tipo:"ponyta",traje:"bufanda",texto:"Ponyta quiso una bufanda. Duró cuatro segundos."},
 /*10*/{tipo:"mapa",orden:2},
 /*11 · cinco penales: cada gol, 10 MafiaPoints. Una sola tanda. */
@@ -20643,9 +20643,9 @@ V._ponyta={arbol:arbol,MODELOS:MODELOS,fechaCumple:fechaCumple,hayGlobos:hayGlob
    En las dos habla él, en primera persona, como en el resto de la app.
 
    · ELEGIR LA CITA (8 y 20; tipo "cita"). La idea y las opciones son de Mati (van literales): el 8 elige entre cuatro
-     (A, B y C el viernes 11; la D, el sábado 12, con sushitos en casa el viernes). Marca una, confirma, y le llega a
+     (las cuatro el viernes 11; el 7/12 Mati cambió la D por "Pulga Aventurera"). Marca una, confirma, y le llega a
      él por WhatsApp, así tiene tiempo de organizar. El 20 ({ronda:2, dia}) vuelve a elegir, para el sábado 26, entre
-     las tres que NO eligió el 8 (la D, ya sin los sushitos). Si el 8 todavía no eligió, el 20 la manda a elegir primero.
+     las tres que NO eligió el 8 (sin agregados: "mas"/"masDia" quedan por si una opción vuelve a traer uno). Si el 8 todavía no eligió, el 20 la manda a elegir primero.
      Si abre la ventanita tarde y alguna fecha ya pasó, el menú no promete días que no existen: dice "a combinar"
      (y el mensaje que le llega a él, "fecha a combinar"). Guarda en "citas": {1:{id,f}, 2:{id,f}}.
    · LA FRASE EN ALEMÁN (23; tipo "aleman"). Ella colecciona cartas de Ponyta en todos los idiomas y él tiene varias en

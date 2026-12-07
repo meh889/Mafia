@@ -142,9 +142,10 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
 - **El Lego del 7** (`tipo:"armar"`): el arbolito de 5×5 lo arma ella, copiando el modelo. Cuando lo termina queda parado
   en la solapa de Ponyta hasta el 31/12. Guarda en `pv-t3-lego-arbolito` (`pv-t3-arbolito` a secas es otra cosa: el
   árbol que ella decora en el evento del 8/12 y que vuelve a aparecer en el de Navidad).
-- **Las citas** (`tipo:"cita"`; 8 y 20): el 8 elige entre las cuatro que dictó Mati (A, B y C el viernes 11; la D, el
-  sábado 12, con sushitos en casa el viernes); marca una, confirma y le llega a él por WhatsApp (así tiene tiempo de
-  organizar). El 20 (`ronda:2`, `dia`) ofrece las tres que NO eligió, para el sábado 26 (la D, sin los sushitos); si el 8
+- **Las citas** (`tipo:"cita"`; 8 y 20): el 8 elige entre las cuatro que dictó Mati, todas el viernes 11 (la D era "Mega
+  pulga aventurera a algo cool" el sábado 12 con sushitos en casa el viernes; el 7/12 Mati la cambió por "Pulga
+  Aventurera", directo el viernes); marca una, confirma y le llega a él por WhatsApp (así tiene tiempo de
+  organizar). El 20 (`ronda:2`, `dia`) ofrece las tres que NO eligió, para el sábado 26; si el 8
   todavía no eligió, primero la manda ahí. Si abre tarde y alguna fecha ya pasó, el menú dice "a combinar".
   Guarda en `pv-t3-citas`.
 - **Los penales del 11** (`tipo:"penales"`): cinco tiros, 10 MafiaPoints por gol; ataja "el programador", que elige un

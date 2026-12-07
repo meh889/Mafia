@@ -274,7 +274,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   r=await menu();
   const arribaMenu=r.arriba;
   chequear("la ventanita 8 es un menú con las cuatro citas de Mati, cada una con su día",r.titulo==="Elegí la cita"&&r.sub==="Marcá una. Yo me ocupo del resto."&&
-    r.ops.join(" / ")==="A|Vecino|vie 11| / B|FranksGrill|vie 11| / C|Taco Box + Via Flaminia|vie 11| / D|Mega pulga aventurera a algo cool|sáb 12|y sushitos chill en casa el viernes 11"&&r.marcada===""&&r.botones===""&&r.guardado===null&&r.entra,r);
+    r.ops.join(" / ")==="A|Vecino|vie 11| / B|FranksGrill|vie 11| / C|Taco Box + Via Flaminia|vie 11| / D|Pulga Aventurera|vie 11|"&&r.marcada===""&&r.botones===""&&r.guardado===null&&r.entra,r);
   chequear("y explica qué hacer",await renglon(pg)==="Tocá la que quieras. Después confirmás.",await renglon(pg));
   await pg.screenshot({path:S+"i-cita.jpg"});
   await pg.click('[data-cita="op"][data-id="C"]');await pg.waitForTimeout(700);
@@ -291,14 +291,14 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   await pg.click('[data-cita="op"][data-id="A"]');await pg.waitForTimeout(300);
   await pg.click('[data-cita="op"][data-id="D"]');await pg.waitForTimeout(700);
   r=await menu();
-  chequear("puede cambiar de idea tocando otra: queda marcada una sola, y el mensaje es el de esa",r.marcada==="D"&&/💌 Cita elegida: la D, Mega pulga aventurera a algo cool \(sábado 12\), y sushitos chill en casa el viernes 11\.$/.test(r.wa),r);
+  chequear("puede cambiar de idea tocando otra: queda marcada una sola, y el mensaje es el de esa",r.marcada==="D"&&/💌 Cita elegida: la D, Pulga Aventurera \(viernes 11\)\.$/.test(r.wa),r);
   /* el botón es un link a WhatsApp: acá no se sale de la app */
   await pg.evaluate(()=>{document.querySelector('[data-cita="confirmar"]').addEventListener("click",e=>e.preventDefault());});
   await pg.click('[data-cita="confirmar"]');await pg.waitForTimeout(900);
   r=await menu();
   chequear("al confirmar queda elegida y sellada, y ya no se puede cambiar",!!r.guardado&&r.guardado[1].id==="D"&&r.guardado[1].f==="2026-12-08"&&r.titulo==="La cita"&&/ELEGIDA/.test(r.sello)&&r.marcada==="D"&&
     await pg.evaluate(()=>Array.from(document.querySelectorAll(".t3-adviento-velo .t3x-cita-op")).every(o=>o.disabled)),r);
-  chequear("deja a mano mandarle el mensaje de nuevo, y dice que del resto se ocupa él",/avisarme de nuevo/.test(await pg.evaluate(()=>document.querySelector(".t3-adviento-velo .t3x-cita-abajo").innerText))&&/la D, Mega pulga/.test(r.wa)&&await renglon(pg)==="Elegiste la D. Del resto me ocupo yo.",{wa:r.wa,pie:await renglon(pg)});
+  chequear("deja a mano mandarle el mensaje de nuevo, y dice que del resto se ocupa él",/avisarme de nuevo/.test(await pg.evaluate(()=>document.querySelector(".t3-adviento-velo .t3x-cita-abajo").innerText))&&/la D, Pulga Aventurera/.test(r.wa)&&await renglon(pg)==="Elegiste la D. Del resto me ocupo yo.",{wa:r.wa,pie:await renglon(pg)});
   await pg.waitForTimeout(1200);
   await pg.screenshot({path:S+"i-cita-elegida.jpg"});
   await guardar(pg);
@@ -306,7 +306,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   chequear("en el calendario, la ventanita 8 muestra la letra elegida",/D/.test(r),r);
   await abrirVentana(pg,8);
   r=await menu();
-  chequear("si vuelve a entrar la ve elegida, con las fechas de cuando eligió",r.titulo==="La cita"&&r.marcada==="D"&&/ELEGIDA/.test(r.sello)&&/sáb 12/.test(r.ops[3])&&r.botones==="",r);
+  chequear("si vuelve a entrar la ve elegida, con las fechas de cuando eligió",r.titulo==="La cita"&&r.marcada==="D"&&/ELEGIDA/.test(r.sello)&&/vie 11/.test(r.ops[3])&&r.botones==="",r);
   await guardar(pg);
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
@@ -320,7 +320,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   r=await pg.evaluate(()=>({velos:document.querySelectorAll(".t3-adviento-velo").length,rot:((document.querySelector(".t3-adviento-velo .t3-adviento-rotulo")||{}).textContent||"")}));
   chequear("y el botón la lleva derecho al menú del 8",r.velos===1&&/VENTANITA 8 /.test(r.rot),r);
   r=await menu();
-  chequear("y como el 11 y el 12 ya pasaron, el menú del 8 no promete fechas: «a combinar»",r.ops.every(o=>/\|a combinar\|/.test(o))&&/D\|Mega pulga aventurera a algo cool\|a combinar\|y sushitos chill en casa$/.test(r.ops[3]),r.ops);
+  chequear("y como el 11 ya pasó, el menú del 8 no promete fechas: «a combinar»",r.ops.every(o=>/\|a combinar\|/.test(o))&&/D\|Pulga Aventurera\|a combinar\|$/.test(r.ops[3]),r.ops);
   await pg.click('[data-cita="op"][data-id="C"]');await pg.waitForTimeout(500);
   r=await menu();
   chequear("y el mensaje para Mati dice que la fecha es a combinar",/💌 Cita elegida: la C, Taco Box \+ Via Flaminia \(fecha a combinar\)\.$/.test(r.wa),r.wa);
@@ -330,7 +330,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   await abrirVentana(pg,20);
   r=await menu();
   chequear("elegida la primera, el 20 ofrece las tres que quedaron, todas para el sábado 26 (la D, ya sin los sushitos)",r.titulo==="Otra cita"&&r.sub==="Para el sábado 26. De las que quedaron."&&
-    r.ops.join(" / ")==="A|Vecino|sáb 26| / B|FranksGrill|sáb 26| / D|Mega pulga aventurera a algo cool|sáb 26|",r);
+    r.ops.join(" / ")==="A|Vecino|sáb 26| / B|FranksGrill|sáb 26| / D|Pulga Aventurera|sáb 26|",r);
   await pg.screenshot({path:S+"i-cita-2.jpg"});
   await pg.click('[data-cita="op"][data-id="A"]');await pg.waitForTimeout(500);
   r=await menu();

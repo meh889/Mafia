@@ -42,8 +42,8 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("la ruleta del 5 con los números de Mati: 8 (80%), 102 (19%) y 3.113 (1%)",JSON.stringify(r.l[4].porciones.map(p=>[p.n,p.pct]))==="[[8,80],[102,19],[3113,1]]",r.l[4]);
   chequear("la carta del 16 dice lo que dictó él",r.l[15].texto==="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gustando Mafiapp, lo armé con mucho cariño.",r.l[15]);
   chequear("las citas del 8 son las cuatro de Mati, tal cual, y la del 20 es para el sábado 26",
-    r.l[7].opciones.map(o=>o.id+":"+o.t).join("|")==="A:Vecino|B:FranksGrill|C:Taco Box + Via Flaminia|D:Mega pulga aventurera a algo cool"&&r.l[7].opciones.map(o=>o.dia).join()==="2026-12-11,2026-12-11,2026-12-11,2026-12-12"&&
-    r.l[7].opciones[3].mas==="y sushitos chill en casa"&&r.l[7].opciones[3].masDia==="2026-12-11"&&r.l[19].ronda===2&&r.l[19].dia==="2026-12-26",[r.l[7],r.l[19]]);
+    r.l[7].opciones.map(o=>o.id+":"+o.t).join("|")==="A:Vecino|B:FranksGrill|C:Taco Box + Via Flaminia|D:Pulga Aventurera"&&r.l[7].opciones.map(o=>o.dia).join()==="2026-12-11,2026-12-11,2026-12-11,2026-12-11"&&
+    !r.l[7].opciones[3].mas&&!r.l[7].opciones[3].masDia&&r.l[19].ronda===2&&r.l[19].dia==="2026-12-26",[r.l[7],r.l[19]]);
   chequear("la Generala del 21 paga lo que confirmó Mati",JSON.stringify(r.l[20].premios)==='{"escalera":20,"full":30,"poker":40,"generala":50,"servida":100}',r.l[20]);
   chequear("la frase del 23 es la que pidió, en alemán",r.l[22].frase==="Hast du zufällig ein kleines Geschenk für heute?"&&r.l[22].dice==="¿Por casualidad tenés un regalito para hoy?",r.l[22]);
   chequear("la clave del cofre son cuatro números y está en CONFIG.t3.tesoro, con el papel que dictó Mati",/^\d{4}$/.test(clave)&&!!r.tesoro&&String(r.tesoro.clave)===clave&&r.tesoro.escondite===PAPEL_DEL_COFRE,{clave:clave,tesoro:r.tesoro});

@@ -144,7 +144,7 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   árbol que ella decora en el evento del 8/12 y que vuelve a aparecer en el de Navidad).
 - **Las citas** (`tipo:"cita"`; 8 y 20): el 8 elige entre las cuatro que dictó Mati, todas el viernes 11 (la D era "Mega
   pulga aventurera a algo cool" el sábado 12 con sushitos en casa el viernes; el 7/12 Mati la cambió por "Pulga
-  Aventurera", directo el viernes); marca una, confirma y le llega a él por WhatsApp (así tiene tiempo de
+  Aventurera", directo el viernes; ese mismo día la C, "Taco Box + Via Flaminia", pasó a ser "Sushitos en casa"); marca una, confirma y le llega a él por WhatsApp (así tiene tiempo de
   organizar). El 20 (`ronda:2`, `dia`) ofrece las tres que NO eligió, para el sábado 26; si el 8
   todavía no eligió, primero la manda ahí. Si abre tarde y alguna fecha ya pasó, el menú dice "a combinar".
   Guarda en `pv-t3-citas`.

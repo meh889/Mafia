@@ -274,12 +274,12 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   r=await menu();
   const arribaMenu=r.arriba;
   chequear("la ventanita 8 es un menú con las cuatro citas de Mati, cada una con su día",r.titulo==="Elegí la cita"&&r.sub==="Marcá una. Yo me ocupo del resto."&&
-    r.ops.join(" / ")==="A|Vecino|vie 11| / B|FranksGrill|vie 11| / C|Taco Box + Via Flaminia|vie 11| / D|Pulga Aventurera|vie 11|"&&r.marcada===""&&r.botones===""&&r.guardado===null&&r.entra,r);
+    r.ops.join(" / ")==="A|Vecino|vie 11| / B|FranksGrill|vie 11| / C|Sushitos en casa|vie 11| / D|Pulga Aventurera|vie 11|"&&r.marcada===""&&r.botones===""&&r.guardado===null&&r.entra,r);
   chequear("y explica qué hacer",await renglon(pg)==="Tocá la que quieras. Después confirmás.",await renglon(pg));
   await pg.screenshot({path:S+"i-cita.jpg"});
   await pg.click('[data-cita="op"][data-id="C"]');await pg.waitForTimeout(700);
   r=await menu();
-  chequear("tocando una la marca con birome y ofrece confirmar o elegir otra; todavía no anota nada",r.marcada==="C"&&r.botones==="confirmar,otra"&&r.guardado===null&&/^https:\/\/wa\.me\//.test(r.wa)&&/💌 Cita elegida: la C, Taco Box \+ Via Flaminia \(viernes 11\)\.$/.test(r.wa),r);
+  chequear("tocando una la marca con birome y ofrece confirmar o elegir otra; todavía no anota nada",r.marcada==="C"&&r.botones==="confirmar,otra"&&r.guardado===null&&/^https:\/\/wa\.me\//.test(r.wa)&&/💌 Cita elegida: la C, Sushitos en casa \(viernes 11\)\.$/.test(r.wa),r);
   chequear("avisa que al confirmar le llega a él",await renglon(pg)==="¿Segura? Al confirmar me llega por WhatsApp.",await renglon(pg));
   /* los botones aparecen hacia abajo: el menú se queda donde estaba (salvo que no entren en la pantalla: ahí sube lo justo) */
   const fondo=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo");return {guardar:v.querySelector(".t3-adviento-guardar").getBoundingClientRect().bottom,tope:innerHeight-parseFloat(getComputedStyle(v).paddingBottom)};});
@@ -323,7 +323,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   chequear("y como el 11 ya pasó, el menú del 8 no promete fechas: «a combinar»",r.ops.every(o=>/\|a combinar\|/.test(o))&&/D\|Pulga Aventurera\|a combinar\|$/.test(r.ops[3]),r.ops);
   await pg.click('[data-cita="op"][data-id="C"]');await pg.waitForTimeout(500);
   r=await menu();
-  chequear("y el mensaje para Mati dice que la fecha es a combinar",/💌 Cita elegida: la C, Taco Box \+ Via Flaminia \(fecha a combinar\)\.$/.test(r.wa),r.wa);
+  chequear("y el mensaje para Mati dice que la fecha es a combinar",/💌 Cita elegida: la C, Sushitos en casa \(fecha a combinar\)\.$/.test(r.wa),r.wa);
   await pg.evaluate(()=>{document.querySelector('[data-cita="confirmar"]').addEventListener("click",e=>e.preventDefault());});
   await pg.click('[data-cita="confirmar"]');await pg.waitForTimeout(700);
   await guardar(pg);

@@ -134,6 +134,18 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   este viaje... Ok no, decime la contraseña y arranca.": lo que viene después de los puntos suspensivos aparece un
   momento después) y `despues` (el renglón de abajo: "Ya sabés qué decirme."). Con `escondite` vacío, el papel la manda a
   pedirle la última pista. El regalo de verdad lo esconde él. (No es el placar: eso es lo del 4.)
+- **La pesca en el hielo del 15** (10/12/2026; `{tipo:"mapa",orden:3,juego:"pesca"}`; `87-ventanitas-pesca`): lo pidió Mati
+  ("algo de Club Penguin que nos gusta a ambos, algo para que consiga el número"; "el juego de pesca… cuando pesque el
+  grande que le dé el número… su puffle favorito, animalo o algo y agregalo"). Ese pedazo no viene solo: el anzuelo sigue
+  al dedo, cada pescadito que lo toca se sube hasta el hielo y, con 5 (`peces`), aparece el grande, que solo muerde con un
+  pescadito de carnada; al subirlo no pasa por el agujero y suelta el pedazo. No se puede perder. **Hasta que lo pesca,
+  ese pedazo no cuenta** (ni en el mapa armado ni para el cofre, aunque la ventanita esté abierta); se guarda al sacarlo
+  (`pv-t3-pesca`: `{"15":{f,peces}}`) y después la ventanita muestra el pedazo, con el puffle en la esquina. A mitad de
+  camino no se guarda nada: empieza de nuevo. **Los dibujos son recortes de los frames que mandó Mati, tal cual**
+  (`fotos/t3/pesca/`: pingüino, pescadito, el grande, el puffle con boina en dos poses; los recorta
+  `.github/scripts/pesca.py`): no se redibujan ni se buscan otros. En su frame el grande no tiene cola (entra por la
+  izquierda): por eso siempre asoma desde ese borde y nunca se ve entero. Los juegos de un pedazo se anotan con
+  `T3.ventanitas.juegoDeMapa(nombre,{listo,mini,objeto,pie,montar,adorno})`. El 21 (cuarto pedazo) sigue sin juego.
 - **La ruleta del 5** (`tipo:"ruleta"`): idea y números de Mati. "3.113 días juntos" que se pueden pasar a MafiaPoints
   jugándolos: 8 (los años) 80%, 102 (los meses) 19% y 3.113 (los días) 1%. Cada porción mide lo que su chance; una de
   cada tres veces frena pegada a la astilla del 3.113, para sufrir. Guarda en `pv-t3-ruleta`.
@@ -332,7 +344,8 @@ se ganan en los duelos y, en diciembre, en las ventanitas que se juegan (la rule
   enero · `h` las ventanitas que se juegan (la ruleta, los penales y la Generala, con la suerte arreglada por
   `T3.ventanitas._juegos.conAzar`) · `i` los regalos para Ponyta, el Lego, la carta con sus globos, el sobre de
   MafiaTCG, las citas y el alemán · `j` la quema del 1/12 (la escena cuadro por cuadro, el video, la hoja del día, el
-  índice, volver a entrar, "reducir movimiento", pantalla chica, un celular nuevo) y diciembre apagado. Los audios se
+  índice, volver a entrar, "reducir movimiento", pantalla chica, un celular nuevo) y diciembre apagado · `k` la pesca en el hielo
+  del 15, jugada entera moviendo el puntero (`T3.ventanitas._pesca.ver()` dice dónde está cada pez). Los audios se
   prueban por `T3.x.clipLog`: en Chromium tienen que sonar; donde el navegador no sepa leer el mp3, solo no romper. Si se toca ese código, correr el que corresponda: `node .github/pruebas/a.cjs`
   (capturas en `SALIDA=carpeta`).
 - WebKit no está instalado en la sesión ni se puede instalar (el sitio de donde Playwright lo baja está bloqueado):

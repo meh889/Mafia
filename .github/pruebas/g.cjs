@@ -12,7 +12,8 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
 (async()=>{
   const srv=await servir(),base="http://127.0.0.1:"+srv.address().port,b=await motor().launch();
   const dia=n=>"2026-12-"+String(n).padStart(2,"0");
-  const semilla=(fecha,abiertas,mas)=>Object.assign({"pv-t3-set-adviento":JSON.stringify(abiertas.map(dia)),"pv-t3-adviento-popup":"true",
+  /* el pedazo del 15 se pesca (ver k.cjs): acá, si la ventanita 15 viene abierta, viene ya pescado */
+  const semilla=(fecha,abiertas,mas)=>Object.assign(abiertas.indexOf(15)>=0?{"pv-t3-pesca":JSON.stringify({15:{f:dia(15),peces:5}})}:{},{"pv-t3-set-adviento":JSON.stringify(abiertas.map(dia)),"pv-t3-adviento-popup":"true",
     "pv-t3-set-escritas":JSON.stringify([fecha]),"pv-t3-set-abrio":JSON.stringify([fecha]),"pv-t3-vio-indice":"true"},mas||{});
   const rango=(a,z,menos)=>{const l=[];for(let i=a;i<=z;i++)if(!(menos||[]).includes(i))l.push(i);return l;};
   const alAdviento=async pg=>{await pg.evaluate(()=>T3.cuaderno.abrir("adviento"));await pg.waitForTimeout(1500);};
@@ -115,7 +116,9 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("con la clave mal no se abre, y lo dice",r.guardado===null&&r.no&&!r.abierto&&/^No es\./.test(await renglon(pg)),{r:r,pie:await renglon(pg)});
   await pg.screenshot({path:S+"g-cofre-falta.jpg"});
   await guardar(pg);
+  /* el del 15 se pesca: acá se abre la ventanita y se lo da por pescado (la pesca entera la juega k.cjs) */
   await abrirVentana(pg,15);await guardar(pg);
+  await pg.evaluate(()=>T3.guardar("pesca",{15:{f:T3.hoy,peces:5}}));
   await abrirVentana(pg,24);await pg.waitForTimeout(300);
   r=await pg.evaluate(()=>({falta:document.querySelectorAll(".t3-adviento-velo .t3x-mapa-falta").length,nums:Array.from(document.querySelectorAll(".t3-adviento-velo .t3x-mapa-num")).map(x=>x.textContent).join("")}));
   chequear("con los cuatro pedazos, el mapa muestra la clave entera, de izquierda a derecha",r.falta===0&&r.nums===clave&&await renglon(pg)==="Cuatro números, en el orden del mapa.",{r:r,pie:await renglon(pg)});

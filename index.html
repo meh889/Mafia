@@ -4594,6 +4594,75 @@ button.t3x-ticket{width:100%;margin:0;padding:0;border:0;border-radius:0;font:in
   .t3x-quema-brasas{display:none}
   .t3x-quema-video-anda .t3x-quema-mecha b{animation:none}
 }
+/* ===== LA PESCA EN EL HIELO (ventanitas del mapa con juego:"pesca") =====
+   El escenario mide 300 × 346 y todo adentro va en esas medidas. Los dibujos son recortes de los frames que mandó
+   Mati; acá solo se acomodan y se mueven (transform, sin filtros). */
+.t3x-pes{width:300px;max-width:calc(100vw - 36px)}
+.t3x-pes-escena{position:relative;width:300px;height:346px;overflow:hidden;border-radius:14px;border:2.5px solid #14110F;
+  background:#FDFEFF;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:ns-resize;outline:none;
+  box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.t3x-pes-escena:focus-visible{box-shadow:0 0 0 3px #F3C14B,0 10px 26px rgba(0,0,0,.35)}
+.t3x-pes-escena img{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.t3x-pes-agua{position:absolute;left:0;right:0;top:96px;bottom:0;overflow:hidden;background:linear-gradient(#B9DCE7,#8FBBDD 45%,#5C8FCC)}
+.t3x-pes-fondo{position:absolute;left:0;top:-96px;width:300px;height:346px}
+.t3x-pes-hielo{position:absolute;left:0;top:0;width:300px;height:110px;pointer-events:none}
+.t3x-pes-escena .t3x-pes-pez{left:0;top:0;width:26px;height:74px;will-change:transform}
+.t3x-pes-escena .t3x-pes-grande{left:0;top:0;width:218px;height:109px;will-change:transform}
+.t3x-pes-escena .t3x-pes-pinguino{left:146px;top:9px;width:134px;height:84px}
+.t3x-pes-puffle{position:absolute;left:12px;top:36px;width:60px;height:57px;transform-origin:50% 100%;animation:t3x-pes-respira 2.6s ease-in-out infinite}
+.t3x-pes-escena .t3x-pes-puffle-a{left:0;bottom:0;width:60px}
+.t3x-pes-escena .t3x-pes-puffle-b{left:-9px;bottom:-2px;width:84px;opacity:0}
+.t3x-pes[data-fase="fin"] .t3x-pes-puffle-a{opacity:0}
+.t3x-pes[data-fase="fin"] .t3x-pes-puffle-b{opacity:1}
+.t3x-pes-puffle.t3x-pes-salta{animation:t3x-pes-salta .52s cubic-bezier(.3,.6,.4,1)}
+@keyframes t3x-pes-respira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.955)}}
+@keyframes t3x-pes-salta{0%{transform:scale(1.12,.82)}35%{transform:translateY(-20px) scale(.94,1.08)}70%{transform:translateY(0) scale(1.1,.86)}100%{transform:none}}
+/* el cajón con la cuenta */
+.t3x-pes-cajon{position:absolute;left:80px;top:54px;width:50px;height:36px;border:2px solid #14110F;border-radius:5px 5px 7px 7px;background:#FBE39A;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#14110F;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(20,17,15,.14)}
+.t3x-pes-cajon b{font:800 17px/1 var(--t3-sans,system-ui);font-variant-numeric:tabular-nums}
+.t3x-pes-cajon i{font:700 9px/1 var(--t3-sans,system-ui);font-style:normal}
+.t3x-pes-cajon.t3x-pes-suma{animation:t3x-pes-suma .36s ease-out}
+@keyframes t3x-pes-suma{0%{transform:rotate(-3deg) scale(1.16)}100%{transform:rotate(-3deg) scale(1)}}
+/* el hilo y el anzuelo */
+.t3x-pes-hilo{position:absolute;left:149.4px;top:19px;width:1.2px;height:120px;background:#3A332D}
+.t3x-pes-anzuelo{position:absolute;left:150px;top:0;width:0;height:0;will-change:transform}
+.t3x-pes-anzuelo svg{position:absolute;left:-7px;top:-3px;width:14px;height:16px}
+.t3x-pes-escena .t3x-pes-colgado{left:-13px;top:2px;width:26px;height:74px;opacity:0;transform-origin:50% 0}
+.t3x-pes-lleva .t3x-pes-colgado{opacity:1;animation:t3x-pes-colea .5s ease-in-out infinite alternate}
+.t3x-pes-lleva svg{opacity:0}
+@keyframes t3x-pes-colea{0%{transform:rotate(-7deg)}100%{transform:rotate(7deg)}}
+.t3x-pes-escena .t3x-pes-vuela{left:137px;top:52px;width:26px;height:74px;animation:t3x-pes-vuela .54s cubic-bezier(.3,0,.7,1) forwards}
+@keyframes t3x-pes-vuela{0%{transform:none;opacity:1}55%{transform:translate(-22px,-52px) rotate(-120deg) scale(.9)}100%{transform:translate(-44px,-8px) rotate(-200deg) scale(.5);opacity:0}}
+/* la pista de arranque: una flecha que sube y baja al lado del hilo, hasta que toca */
+.t3x-pes-escena::after{content:"";position:absolute;left:176px;top:170px;width:16px;height:46px;border-left:2px dashed rgba(255,255,255,.9);
+  animation:t3x-pes-pista 1.5s ease-in-out infinite alternate;pointer-events:none}
+.t3x-pes-toco .t3x-pes-escena::after{display:none}
+@keyframes t3x-pes-pista{0%{transform:translateY(-22px)}100%{transform:translateY(40px)}}
+/* el final: tiembla el hielo y sale el pedazo por el agujero */
+.t3x-pes-papel{position:absolute;left:132px;top:66px;width:36px;height:40px;opacity:0;pointer-events:none}
+.t3x-pes-papel svg{display:block;width:100%;height:100%}
+.t3x-pes[data-fase="fin"] .t3x-pes-papel{animation:t3x-pes-papel 1.7s cubic-bezier(.2,.7,.3,1) .38s forwards}
+@keyframes t3x-pes-papel{0%{opacity:1;transform:translateY(22px) scale(.3) rotate(-30deg)}30%{opacity:1;transform:translateY(-44px) scale(1.25) rotate(14deg)}
+  55%{opacity:1;transform:translateY(-36px) scale(1.2) rotate(-6deg)}100%{opacity:1;transform:translate(0,48px) scale(2.6) rotate(-3deg)}}
+.t3x-pes[data-fase="fin"] .t3x-pes-escena{animation:t3x-pes-golpe .44s linear}
+@keyframes t3x-pes-golpe{0%,100%{transform:none}15%{transform:translate(-3px,-4px)}35%{transform:translate(3px,2px)}55%{transform:translate(-2px,-2px)}75%{transform:translate(2px,1px)}}
+.t3x-pes[data-fase="fin"] .t3x-pes-anzuelo,.t3x-pes[data-fase="pico"] .t3x-pes-anzuelo svg{opacity:0}
+/* el pedazo, cuando llega a su lugar */
+.t3x-mapa-llega{animation:t3x-pes-llega .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes t3x-pes-llega{0%{transform:rotate(var(--g,0deg)) scale(.5);opacity:0}100%{transform:rotate(var(--g,0deg)) scale(1);opacity:1}}
+/* en la ventanita del calendario, mientras falta pescarlo */
+.t3x-mini-pesca i{max-width:5.2em;text-align:center;line-height:1.15}
+.t3-adviento-ancha .t3x-mini-pesca i{max-width:none}
+/* ya pescado: el puffle con el pincel, sentado en la esquina del pedazo */
+.t3x-pes-firma{position:absolute;right:-34px;bottom:44px;width:66px;transform:rotate(calc(var(--g,0deg) * -1));pointer-events:none}
+.t3x-pes-firma img{display:block;width:100%}
+@media (max-height:700px){.t3x-pes-escena{transform-origin:50% 0;margin-bottom:-52px;transform:scale(.85)}.t3x-pes[data-fase="fin"] .t3x-pes-escena{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  .t3x-mapa-llega,.t3x-pes-puffle,.t3x-pes-lleva .t3x-pes-colgado,.t3x-pes-escena::after{animation:none}
+  .t3x-pes[data-fase="fin"] .t3x-pes-escena{animation:none}
+  .t3x-pes[data-fase="fin"] .t3x-pes-papel{animation:none;opacity:1;transform:translate(0,48px) scale(2.6) rotate(-3deg)}
+}
 /* ============================================================
    Las ventanitas en un iPhone bajito (el SE: 667 de alto): todo un poco más junto, para que la sorpresa entre
    sin desplazar. Va al final, después de las reglas de cada ventanita, para poder pisarlas.
@@ -11305,8 +11374,9 @@ var INK="#0d131a";var CONTENIDO_ADVIENTO=[
 /*13 · el cupón: 30% (Mati lo bajó del 50) en UNA compra de la tienda, la que quiera */
       {tipo:"cupon",pct:30},
 /*14*/{tipo:"vale",que:"masajitos: quince minutos de reloj",corto:"masajitos",mini:"masajitos",letra:"Sin preguntar “¿ya está?” a los cinco."},
-/*15 · el tercer pedazo del mapa (hasta el 10/12/2026 era el cuarto: al mudarse el del 12 al 21, quedaron en orden) */
-      {tipo:"mapa",orden:3},
+/*15 · el tercer pedazo del mapa (hasta el 10/12/2026 era el cuarto: al mudarse el del 12 al 21, quedaron en orden).
+       No viene solo: hay que pescarlo (juego:"pesca", la pesca en el hielo; {peces:N} cambia cuántos pescaditos antes del grande) */
+      {tipo:"mapa",orden:3,juego:"pesca"},
 /*16 · su cumple: una carta de Mati (el texto es de él, literal). Al abrirla hay fuegos artificiales y, desde que abre
        la ventanita, la solapa de Ponyta se llena de globos por todo ese día. */
       {tipo:"carta",texto:"Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gustando Mafiapp, lo armé con mucho cariño."},
@@ -19220,7 +19290,7 @@ T3.viaje={toca:toca,ausente:ausente,conGorro:conGorro,gorroPuesto:gorroPuesto,se
    pregunta a estas funciones cómo se dibuja cada tipo: es(), mini(), objeto(), pie(), montar() y adentro().
 
    En este archivo, lo que comparten todas y cuatro tipos:
-   · LA BÚSQUEDA DEL TESORO. Cuatro ventanitas ("mapa", {orden:1…4}: hoy la 3, la 10, la 12 y la 15) dan un pedazo de un
+   · LA BÚSQUEDA DEL TESORO. Cuatro ventanitas ("mapa", {orden:1…4}: hoy la 3, la 10, la 15 —que se pesca: ver 87-ventanitas-pesca.js— y la 21) dan un pedazo de un
      mapa, cada uno con un número. La del 24 ("cofre") es un cofre con clave: los cuatro números, en el orden del mapa.
      Adentro hay un papel. La clave, lo que dice el papel y el renglón de abajo están en CONFIG.t3.tesoro (clave,
      escondite, despues); si el escondite está vacío, el papel la manda a pedirle la última pista a Mati.
@@ -19254,6 +19324,13 @@ var TIPOS={mapa:1,cofre:1,cupon:1,papelito:1};
    con registrar(tipo, {mini, objeto, pie, montar, adentro}). */
 var REG={};
 function registrar(t,d){REG[t]=d;}
+/* un pedazo del mapa puede venir con un juego ({tipo:"mapa", juego:"pesca"}): mientras no lo gane, la ventanita muestra
+   el juego y ese pedazo no cuenta como conseguido. Los juegos se anotan con juegoDeMapa(nombre, {listo(n), mini, objeto,
+   pie, montar(it,n,f,velo,limpiezas,alGanar), adorno, adentro}); hoy hay uno: la pesca (87-ventanitas-pesca.js). */
+var JUEGOS_MAPA={};
+function juegoDeMapa(nombre,d){JUEGOS_MAPA[nombre]=d;}
+function juegoDe(it){return (it&&it.tipo==="mapa"&&it.juego&&JUEGOS_MAPA[it.juego])||null;}
+function porJugar(it,n){var J=juegoDe(it);return J&&!J.listo(n)?J:null;}
 var CLAVE_DE_RESERVA="2805";
 var ORD=["primer","segundo","tercer","cuarto"];
 var _uid=0;
@@ -19390,7 +19467,7 @@ function pedazos(){
   l.sort(function(a,b){return (a.orden||99)-(b.orden||99)||a.n-b.n;});
   l=l.slice(0,4);
   var k=clave();
-  l.forEach(function(p,i){p.orden=i+1;p.abierta=abierta(p.n);p.num=k.charAt(i);});
+  l.forEach(function(p,i){p.orden=i+1;p.abierta=abierta(p.n)&&!porJugar(contenido(p.n),p.n);p.num=k.charAt(i);});
   return l;
 }
 function pedazoDe(n){return pedazos().filter(function(p){return p.n===n;})[0]||null;}
@@ -19606,13 +19683,19 @@ function pedirLetras(){
 
 /* ============ lo que le pregunta el adviento ============ */
 function es(t){return TIPOS[t]===1||!!REG[t];}
-function adentro(t){return (REG[t]&&REG[t].adentro)||{mapa:"adentro: un pedazo de mapa",cofre:"adentro: el cofre",cupon:"adentro: un cupón",papelito:"adentro: un papelito"}[t]||"";}
+function adentro(t,it,n){
+  var J=it&&n?porJugar(it,n):null;
+  if(J&&J.adentro)return J.adentro;
+  return (REG[t]&&REG[t].adentro)||{mapa:"adentro: un pedazo de mapa",cofre:"adentro: el cofre",cupon:"adentro: un cupón",papelito:"adentro: un papelito"}[t]||"";
+}
 /* lo que se ve en el hueco de la ventanita, ya abierta */
 function mini(it,n,f,g){
   var t=it.tipo;
   pedirLetras();
   if(REG[t])return REG[t].mini?REG[t].mini(it,n,f,g||{}):'<div class="t3-adviento-mini"></div>';
   if(t==="mapa"){
+    var Jm=porJugar(it,n);
+    if(Jm)return Jm.mini(it,n,f,g||{});
     var p=pedazoDe(n)||{orden:1,num:"?"};
     return '<div class="t3-adviento-mini t3x-mini-mapa"><small>mapa</small><b>'+esc(p.num)+'</b><i>'+p.orden+'.º de 4</i></div>';
   }
@@ -19630,10 +19713,12 @@ function objeto(it,n,f){
   pedirLetras();
   if(REG[t])return REG[t].objeto?REG[t].objeto(it,n,f):"";
   if(t==="mapa"){
-    var p=pedazoDe(n)||{orden:1,num:"?"};
+    var Jo=porJugar(it,n);
+    if(Jo)return Jo.objeto(it,n,f);
+    var p=pedazoDe(n)||{orden:1,num:"?"},Ja=juegoDe(it);
     return '<div class="t3x-mapa" style="--g:'+X.giro("mapa"+n,2.2)+'deg" role="img" aria-label="Un pedazo del mapa del tesoro. '+ORD[p.orden-1]+' número: '+esc(p.num)+'.">'+
       '<span class="t3x-mapa-rot">MAPA DEL TESORO · PEDAZO '+p.orden+' DE 4</span>'+tiraSVG(p.orden-1,p.num)+
-      '<span class="t3x-mapa-pie">'+ORD[p.orden-1]+' número: <b>'+esc(p.num)+'</b></span></div>';
+      '<span class="t3x-mapa-pie">'+ORD[p.orden-1]+' número: <b>'+esc(p.num)+'</b></span>'+(Ja&&Ja.adorno?Ja.adorno(it,n):"")+'</div>';
   }
   if(t==="cofre"){
     var L=pedazos(),ab=cofreAbierto();
@@ -19651,6 +19736,8 @@ function pie(it,n,f){
   var t=it.tipo;
   if(REG[t])return REG[t].pie?REG[t].pie(it,n,f):"";
   if(t==="mapa"){
+    var Jp=porJugar(it,n);
+    if(Jp)return Jp.pie(it,n,f);
     var L=pedazos(),tengo=L.filter(function(p){return p.abierta;}).length;
     if(tengo>=4)return "Están los cuatro.\nEl 24 vas a saber para qué.";
     if(tengo<=1)return "Es un pedazo de un mapa.\nHay tres más. Guardalo.";
@@ -19670,7 +19757,21 @@ function montar(it,n,f,velo,limpiezas){
   /* un tipo cuyo renglón de abajo va y viene entre uno y dos renglones puede pedir (dosRenglones) que se le guarde lugar para
      dos desde antes de clavar la sorpresa: así queda a la misma altura se abra en el momento que se abra */
   try{if(REG[t]&&REG[t].dosRenglones)velo.classList.add("t3x-pista-doble");}catch(e){}
+  var Jg=t==="mapa"?porJugar(it,n):null;
+  try{if(Jg)velo.classList.add("t3x-pista-doble");}catch(e){}
   try{anclar(velo,limpiezas);}catch(e){}
+  if(Jg){
+    /* cuando lo gana: el juego deja su lugar al pedazo, con su número */
+    Jg.montar(it,n,f,velo,limpiezas,function(){
+      var viejo=velo.querySelector(".t3x-pes"),caja=document.createElement("div");
+      caja.innerHTML=objeto(it,n,f);
+      var nuevo=caja.firstChild;
+      if(viejo&&nuevo&&viejo.parentNode){nuevo.classList.add("t3x-mapa-llega");viejo.parentNode.replaceChild(nuevo,viejo);}
+      if(renglon)renglon.textContent=pie(it,n,f);
+      refrescarMini(n);
+    });
+    return;
+  }
   if(REG[t]){if(REG[t].montar)REG[t].montar(it,n,f,velo,limpiezas);return;}
   function decir(s){if(renglon)renglon.textContent=s;}
   if(t==="mapa"||t==="papelito"){
@@ -19737,7 +19838,7 @@ function montar(it,n,f,velo,limpiezas){
   });
 }
 
-T3.ventanitas={es:es,mini:mini,objeto:objeto,pie:pie,montar:montar,adentro:adentro,registrar:registrar,
+T3.ventanitas={es:es,mini:mini,objeto:objeto,pie:pie,montar:montar,adentro:adentro,registrar:registrar,juegoDeMapa:juegoDeMapa,
   cupon:cupon,rebajado:rebajado,usarCupon:usarCupon,cuponUsado:cuponUsado,
   pedazos:pedazos,cofreAbierto:cofreAbierto,
   /* lo que usan los otros archivos de ventanitas */
@@ -22039,6 +22140,224 @@ T3.quema={
   _prueba:{escena:function(){return escena;},abierto:function(){return abierto;},meses:meses,viejas:viejas,campo:campo,replica:replica,
     tiempos:{T_CAPA:T_CAPA,PASO_CAPA:PASO_CAPA,DUR_CAPA:DUR_CAPA,T_PESTANA:T_PESTANA,DUR_PESTANA:DUR_PESTANA,T_SALTO:T_SALTO,T_FIN:T_FIN,PASES:PASES}}
 };
+})();
+/* ------------------------------------------------------------
+   LA PESCA EN EL HIELO (10/12/2026). Lo pidió Mati para los días del mapa que quedaban: "algo de Club Penguin que nos
+   gusta a ambos, algo para que consiga el número"; "quiero que sea el juego de pesca, te paso frames para que saques de
+   ahí los diseños y cuando pesque el grande que le dé el número; también te paso frames de su puffle favorito, animalo
+   o algo y agregalo".
+
+   Es un juego PARA UN PEDAZO DEL MAPA: una ventanita {tipo:"mapa", juego:"pesca"} no da el número al abrirse, hay que
+   pescarlo. Hasta que lo pesca, ese pedazo no cuenta como conseguido (ni en el mapa armado ni para el cofre).
+   · El anzuelo sigue al dedo, para arriba y para abajo. Pasan pescaditos: el que toca el anzuelo queda enganchado y hay
+     que subirlo hasta el hielo. Con PECES (5; se puede cambiar con {peces:N}) aparece el grande.
+   · El grande no muerde el anzuelo pelado: el próximo pescadito queda de carnada. Lo muerde, ella lo sube, no pasa por el
+     agujero y suelta el pedazo del mapa. No se puede perder.
+   · Se juega una sola vez: se guarda en el momento en que lo saca ("pesca": {"15":{f, peces}}) y, si vuelve a abrir la
+     ventanita, ve el pedazo con su número. Si la cierra a mitad, la pesca la espera (empieza de nuevo).
+
+   LOS DIBUJOS SON LOS DE LOS FRAMES QUE MANDÓ MATI, TAL CUAL (fotos/t3/pesca/: el pingüino con la caña, el pescadito, el
+   grande y el puffle con boina, en sus dos poses): solo recortados, sin fondo. No se redibujan ni se buscan otros. Lo
+   demás (el hielo, el agua, el agujero, el hilo, el cajón) es escenografía de la app. En el frame, el grande entra por
+   la izquierda y no tiene cola: por eso acá siempre asoma desde ese borde y nunca se ve entero.
+   El puffle está sobre el hielo: respira, salta con cada pescadito y, cuando sale el mapa, aparece con el pincel (y
+   queda sentado en la esquina del pedazo).
+   ------------------------------------------------------------ */
+(function(){
+"use strict";
+var T3=window.T3,V=T3&&T3.ventanitas;
+if(!V||!V.juegoDeMapa)return;
+var X=T3.x,esc=X.esc,U=T3.util,K=V.util;
+var LL="pesca",PECES=5,DIR="fotos/t3/pesca/";
+var _azar=null;
+function azar(){return _azar?_azar():Math.random();}
+function guardado(){return K.leer(LL);}
+function listo(n){var g=guardado()[n];return !!(g&&g.f);}
+function meta(it){var m=Math.round(+it.peces);return m>0&&m<=20?m:PECES;}
+function img(nombre,clase){return '<img class="'+clase+'" src="'+DIR+nombre+'.webp" alt="" draggable="false">';}
+
+/* el escenario mide 300 × 346: arriba el hielo (hasta SUELO), abajo el agua */
+var ANCHO=300,ALTO=346,SUELO=96,HX=150,PUNTA=19;
+var ARRIBA=106,ABAJO=326;      /* hasta dónde sube y baja el anzuelo */
+var BOCA=[208,74];             /* dónde tiene la boca el grande, en su imagen de 218 de ancho */
+var TOPE=150;                  /* hasta dónde sube el grande: ahí choca contra el hielo */
+
+function objeto(it,n){
+  return '<div class="t3x-pes" data-n="'+n+'" data-fase="pesca">'+
+    '<div class="t3x-pes-escena" role="application" aria-label="Pesca en el hielo. Mové el dedo para subir y bajar el anzuelo.">'+
+      '<div class="t3x-pes-agua"><div class="t3x-pes-fondo">'+img("grande","t3x-pes-grande")+'</div></div>'+
+      '<svg class="t3x-pes-hielo" viewBox="0 0 300 110" aria-hidden="true">'+
+        '<path d="M0 0H300V97Q262 100 228 97T150 98T72 97T0 98Z" fill="#FDFEFF"/>'+
+        '<path d="M0 98Q38 95 72 97T150 98T228 97T300 97V106Q262 109 228 106T150 107T72 106T0 107Z" fill="#CFEAF2"/>'+
+        '<path d="M0 98Q38 95 72 97T150 98T228 97T300 97" fill="none" stroke="#14110F" stroke-width="2.400" stroke-linecap="round"/>'+
+        '<ellipse cx="150" cy="89" rx="25" ry="5.500" fill="#BFE0EC" stroke="#14110F" stroke-width="1.800"/>'+
+        '<ellipse cx="150" cy="90.500" rx="19" ry="3.300" fill="#8DBBDA"/>'+
+      '</svg>'+
+      '<div class="t3x-pes-cajon" aria-live="polite"><b class="t3x-pes-cuenta">0</b><i>Peces</i></div>'+
+      '<div class="t3x-pes-puffle">'+img("puffle","t3x-pes-puffle-a")+img("puffle-pincel","t3x-pes-puffle-b")+'</div>'+
+      img("pinguino","t3x-pes-pinguino")+
+      '<div class="t3x-pes-hilo"></div>'+
+      '<div class="t3x-pes-anzuelo"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0V10.500A3.600 3.600 0 0 1 0 11L1.600 8.500" fill="none" stroke="#2B2520" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.300 1)"/></svg>'+img("pez","t3x-pes-colgado")+'</div>'+
+      '<div class="t3x-pes-papel" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M4 5L20 2L36 6L34 24L37 40L19 42L3 38L6 22Z" fill="#EBD9AE" stroke="#4A3323" stroke-width="1.600" stroke-linejoin="round"/><path d="M11 13L18 20M18 13L11 20" stroke="#B33A2B" stroke-width="2.400" stroke-linecap="round"/><path d="M22 26q4-4 8 1" fill="none" stroke="#4A3323" stroke-width="1.400" stroke-dasharray="2 3" stroke-linecap="round"/></svg></div>'+
+    '</div></div>';
+}
+function mini(){
+  return '<div class="t3-adviento-mini t3x-mini-mapa t3x-mini-pesca"><small>mapa</small><b>?</b><i>hay que pescarlo</i></div>';
+}
+function pie(){return "Este pedazo hay que pescarlo.\nMové el dedo: el anzuelo lo sigue.";}
+/* el puffle, sentado en la esquina del pedazo ya pescado */
+function adorno(){return '<span class="t3x-pes-firma" aria-hidden="true">'+img("puffle-pincel","")+'</span>';}
+
+var _ver=null;
+function montar(it,n,f,velo,limpiezas,alGanar){
+  var raiz=velo.querySelector(".t3x-pes");
+  if(!raiz)return;
+  var esc_=raiz.querySelector(".t3x-pes-escena"),fondo=raiz.querySelector(".t3x-pes-fondo"),
+      hilo=raiz.querySelector(".t3x-pes-hilo"),anz=raiz.querySelector(".t3x-pes-anzuelo"),
+      grande=raiz.querySelector(".t3x-pes-grande"),cuenta=raiz.querySelector(".t3x-pes-cuenta"),
+      puffle=raiz.querySelector(".t3x-pes-puffle"),cajon=raiz.querySelector(".t3x-pes-cajon");
+  var R=K.reducido(),META=meta(it),tt=[],vivo=true,cuadro=0;
+  var e={fase:"pesca",y:ARRIBA+34,ty:ARRIBA+34,lleva:false,peces:0,toco:false,
+         bx:-40,by:210,asoma:false,lista:[],prox:.4,t:0,meta:META};
+  _ver=function(){return {fase:e.fase,y:e.y,lleva:e.lleva,peces:e.peces,meta:META,bx:e.bx,by:e.by,
+    peces_agua:e.lista.map(function(p){return {x:p.x,y:p.y,v:p.v};})};};
+  function luego(fn,ms){tt.push(setTimeout(fn,ms));}
+  function fase(nombre){e.fase=nombre;raiz.setAttribute("data-fase",nombre);}
+  function saltar(el,clase){if(R)return;el.classList.remove(clase);void el.offsetWidth;el.classList.add(clase);}
+
+  /* ---- el dedo ---- */
+  function aDonde(ev){
+    var r=esc_.getBoundingClientRect();
+    if(!r.height)return;
+    e.ty=Math.max(ARRIBA,Math.min(ABAJO,(ev.clientY-r.top)*ALTO/r.height));
+    if(!e.toco){e.toco=true;raiz.classList.add("t3x-pes-toco");}
+  }
+  var apretado=false;
+  function baja(ev){apretado=true;try{esc_.setPointerCapture(ev.pointerId);}catch(x){}aDonde(ev);ev.preventDefault();}
+  function mueve(ev){if(apretado||ev.pointerType==="mouse")aDonde(ev);}
+  function suelta(){apretado=false;}
+  esc_.addEventListener("pointerdown",baja);esc_.addEventListener("pointermove",mueve);
+  esc_.addEventListener("pointerup",suelta);esc_.addEventListener("pointercancel",suelta);
+  /* con teclado: las flechas */
+  esc_.tabIndex=0;
+  esc_.addEventListener("keydown",function(ev){
+    var d=ev.key==="ArrowUp"?-44:ev.key==="ArrowDown"?44:0;
+    if(!d)return;
+    e.ty=Math.max(ARRIBA,Math.min(ABAJO,e.ty+d));e.toco=true;raiz.classList.add("t3x-pes-toco");ev.preventDefault();
+  });
+
+  /* ---- los pescaditos ---- */
+  function nace(){
+    var dir=azar()<.5?1:-1,p={dir:dir,x:dir>0?-34:ANCHO+34,y:128+Math.floor(azar()*(ABAJO-136)),v:(38+azar()*44)*dir,o:azar()*6};
+    p.el=document.createElement("img");p.el.className="t3x-pes-pez";p.el.src=DIR+"pez.webp";p.el.alt="";p.el.draggable=false;
+    fondo.appendChild(p.el);e.lista.push(p);
+  }
+  function saca(p){if(p.el&&p.el.parentNode)p.el.parentNode.removeChild(p.el);e.lista.splice(e.lista.indexOf(p),1);}
+  function alCajon(){
+    e.lleva=false;e.peces++;
+    cuenta.textContent=e.peces;
+    T3.sonido("pop",.8);U.vibrar&&U.vibrar(8);
+    saltar(puffle,"t3x-pes-salta");saltar(cajon,"t3x-pes-suma");
+    if(!R){
+      var v=document.createElement("img");v.className="t3x-pes-vuela";v.src=DIR+"pez.webp";v.alt="";
+      esc_.appendChild(v);luego(function(){if(v.parentNode)v.parentNode.removeChild(v);},560);
+    }
+    if(e.fase==="pesca"&&e.peces>=META){
+      fase("grande");
+      K.decir(velo,"Algo grande se movió ahí abajo.\nEl próximo dejalo de carnada.");
+      T3.sonido("campana",.5);
+    }else if(e.fase==="pesca")K.decir(velo,e.peces===1?"Uno. Van "+e.peces+" de "+META+".":"Van "+e.peces+" de "+META+".");
+  }
+
+  /* ---- el final: no pasa por el agujero y suelta el pedazo ---- */
+  function fin(){
+    fase("fin");
+    var g=guardado();g[n]={f:T3.hoy,peces:e.peces};T3.guardar(LL,g);
+    try{T3.stat("pesca");}catch(x){}
+    T3.sonido("error",.5);U.vibrar&&U.vibrar([30,40,30]);
+    K.decir(velo,"No pasa por el agujero.\nPero soltó algo.");
+    saltar(puffle,"t3x-pes-salta");
+    luego(function(){T3.sonido("papel",.8);},R?0:420);
+    luego(function(){
+      if(!vivo)return;
+      vivo=false;
+      try{alGanar();}catch(x){}
+      T3.sonido("exito",.9);
+      try{var r=velo.querySelector(".t3x-mapa").getBoundingClientRect();U.confeti({x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,cantidad:90});}catch(x){}
+      try{if(T3.ponyta&&T3.ponyta.reaccionar)T3.ponyta.reaccionar("gano");}catch(x){}
+    },R?700:2100);
+  }
+
+  /* ---- cada cuadro ---- */
+  function paso(dt){
+    e.t+=dt;
+    var i,p;
+    if(e.fase==="fin"){
+      /* el grande se va por donde vino */
+      e.bx+=(-60-e.bx)*Math.min(1,dt*1.500);e.by+=(230-e.by)*Math.min(1,dt*1.200);
+    }else{
+      /* el anzuelo va hacia el dedo (más lento si lleva peso; con el grande, solo para arriba y a los tirones) */
+      var vel=e.fase==="pico"?64:e.lleva?210:300,d=e.ty-e.y;
+      if(e.fase==="pico"&&d>0)d=0;
+      if(Math.abs(d)>vel*dt)d=(d>0?1:-1)*vel*dt;
+      e.y+=d;
+      /* los que nadan */
+      e.prox-=dt;
+      if(e.prox<=0&&e.lista.length<5&&e.fase!=="pico"){nace();e.prox=.75+azar()*.9;}
+      for(i=e.lista.length-1;i>=0;i--){
+        p=e.lista[i];p.x+=p.v*dt;
+        if(p.x<-40||p.x>ANCHO+40){saca(p);continue;}
+        if(!e.lleva&&e.fase!=="pico"&&Math.abs(p.x-HX)<13&&Math.abs(p.y-e.y)<14){
+          saca(p);e.lleva=true;T3.sonido("tic",.9);U.vibrar&&U.vibrar(6);
+          if(e.fase==="pesca"&&!e.peces)K.decir(velo,"¡Picó! Subilo hasta el hielo.");
+        }
+      }
+      /* arriba de todo: al cajón */
+      if(e.lleva&&e.fase!=="pico"&&e.y<=ARRIBA+3)alCajon();
+      /* el grande: asoma cuando hay carnada bien abajo, y la busca */
+      if(e.fase==="grande"){
+        e.asoma=e.lleva&&e.y>150;
+        var mx=e.asoma?HX-9:-40;
+        e.bx+=Math.max(-70*dt,Math.min(95*dt,mx-e.bx));
+        if(e.asoma)e.by+=Math.max(-52*dt,Math.min(52*dt,e.y+30-e.by));
+        if(e.asoma&&Math.abs(e.bx-mx)<3&&Math.abs(e.by-(e.y+30))<9){
+          fase("pico");e.lleva=false;e.ty=e.y;
+          T3.sonido("campana",.9);U.vibrar&&U.vibrar(40);
+          K.decir(velo,"¡Picó el grande!\nSubilo.");
+        }
+      }else if(e.fase==="pico"){
+        e.bx=HX-2+Math.sin(e.t*17)*(R?0:2.200);e.by=e.y+4;
+        if(e.y<=TOPE)fin();
+      }
+    }
+    pintar();
+  }
+  function pintar(){
+    var i,p;
+    for(i=0;i<e.lista.length;i++){
+      p=e.lista[i];
+      p.el.style.transform="translate3d("+(p.x-13).toFixed(1)+"px,"+(p.y-37+Math.sin(e.t*3+p.o)*2).toFixed(1)+"px,0) rotate("+(p.dir>0?90:-90)+"deg) rotate("+(Math.sin(e.t*9+p.o)*5).toFixed(1)+"deg)";
+    }
+    var y=e.fase==="fin"?ARRIBA:e.y;
+    hilo.style.height=(y-PUNTA).toFixed(1)+"px";
+    anz.style.transform="translate3d(0,"+y.toFixed(1)+"px,0)";
+    if(anz._lleva!==e.lleva){anz._lleva=e.lleva;anz.classList.toggle("t3x-pes-lleva",e.lleva);}
+    grande.style.transform="translate3d("+(e.bx-BOCA[0]).toFixed(1)+"px,"+(e.by-BOCA[1]+(e.fase==="pico"?0:Math.sin(e.t*2)*3)).toFixed(1)+"px,0)";
+  }
+  var antes=0;
+  function rueda(ms){
+    if(!vivo)return;
+    var dt=antes?Math.min(.05,(ms-antes)/1000):0;antes=ms;
+    paso(dt);
+    cuadro=requestAnimationFrame(rueda);
+  }
+  pintar();
+  cuadro=requestAnimationFrame(rueda);
+  limpiezas.push(function(){vivo=false;cancelAnimationFrame(cuadro);tt.forEach(clearTimeout);_ver=null;});
+}
+
+V.juegoDeMapa("pesca",{listo:listo,mini:mini,objeto:objeto,pie:pie,montar:montar,adorno:adorno,adentro:"adentro: una caña de pescar"});
+V._pesca={conAzar:function(fn){_azar=typeof fn==="function"?fn:null;},ver:function(){return _ver?_ver():null;},listo:listo};
 })();
 /*EXTRAS-JS>>*/
 (function(){try{if(window.T3&&T3.activo&&T3.cuaderno&&T3.cuaderno.arrancar)T3.cuaderno.arrancar();}

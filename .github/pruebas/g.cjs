@@ -8,7 +8,7 @@ const {servir,abrir,chequear,resumen,motor}=require("./comun.cjs");
 const S=(process.env.SALIDA||require("os").tmpdir())+"/";
 const TEXTO_DEL_4="estoy escondido, Pero si LAs pistas CuestionAs capaz algo encontRas";
 const PAPEL_DEL_COFRE="El tesoro son los recuerdos que hicimos en este viaje... Ok no, decime la contraseña y arranca.";
-const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita","ponyta","mapa","penales","mapa","cupon","vale","mapa","carta","sobre","regalo","ponyta","cita","generala","vale","aleman","cofre"];
+const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita","ponyta","mapa","penales","generala","cupon","vale","mapa","carta","sobre","regalo","ponyta","cita","mapa","vale","aleman","cofre"];
 (async()=>{
   const srv=await servir(),base="http://127.0.0.1:"+srv.address().port,b=await motor().launch();
   const dia=n=>"2026-12-"+String(n).padStart(2,"0");
@@ -34,7 +34,7 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("las 24, en el orden que quedó en el repaso con Mati",tipos.join()===TIPOS.join(),tipos);
   chequear("no quedan fotos, notas de voz, frases, cuentas ni Legos de mirar (lo pidió Mati)",!tipos.some(t=>["foto","voz","frase","dato","lego"].includes(t)),tipos);
   chequear("cada tipo tiene quién lo dibuje",r.es.every(Boolean),r.es);
-  chequear("los cuatro pedazos del mapa salen el 3, el 10, el 12 y el 15, en orden",[3,10,12,15].every((n,i)=>r.l[n-1].tipo==="mapa"&&r.l[n-1].orden===i+1),tipos);
+  chequear("los cuatro pedazos del mapa salen el 3, el 10, el 15 y el 21, en orden (el 10/12/2026 Mati cambió de lugar el del 12 con la Generala del 21)",[3,10,15,21].every((n,i)=>r.l[n-1].tipo==="mapa"&&r.l[n-1].orden===i+1)&&r.l[11].tipo==="generala",tipos);
   chequear("el 13 da el cupón, del 30% (Mati lo bajó del 50)",r.l[12].tipo==="cupon"&&r.l[12].pct===30,r.l[12]);
   chequear("el 4 es el papelito, con el texto de Mati letra por letra y las letras recortadas",r.l[3].tipo==="papelito"&&r.l[3].texto===TEXTO_DEL_4&&r.l[3].estilo==="recortes",r.l[3]);
   chequear("los tres vales: mimitos (2), masajitos (14) y el cafecito en Kuta (22), con la letra que dictó él",
@@ -44,7 +44,7 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("las citas del 8 son las cuatro de Mati, tal cual, y la del 20 es para el sábado 26",
     r.l[7].opciones.map(o=>o.id+":"+o.t).join("|")==="A:Vecino|B:FranksGrill|C:Sushitos en casa|D:Pulga Aventurera"&&r.l[7].opciones.map(o=>o.dia).join()==="2026-12-11,2026-12-11,2026-12-11,2026-12-11"&&
     !r.l[7].opciones[3].mas&&!r.l[7].opciones[3].masDia&&r.l[19].ronda===2&&r.l[19].dia==="2026-12-26",[r.l[7],r.l[19]]);
-  chequear("la Generala del 21 paga lo que confirmó Mati",JSON.stringify(r.l[20].premios)==='{"escalera":20,"full":30,"poker":40,"generala":50,"servida":100}',r.l[20]);
+  chequear("la Generala del 12 paga lo que confirmó Mati",JSON.stringify(r.l[11].premios)==='{"escalera":20,"full":30,"poker":40,"generala":50,"servida":100}',r.l[11]);
   chequear("la frase del 23 es la que pidió, en alemán",r.l[22].frase==="Hast du zufällig ein kleines Geschenk für heute?"&&r.l[22].dice==="¿Por casualidad tenés un regalito para hoy?",r.l[22]);
   chequear("la clave del cofre son cuatro números y está en CONFIG.t3.tesoro, con el papel que dictó Mati",/^\d{4}$/.test(clave)&&!!r.tesoro&&String(r.tesoro.clave)===clave&&r.tesoro.escondite===PAPEL_DEL_COFRE,{clave:clave,tesoro:r.tesoro});
 
@@ -80,7 +80,7 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("la ventanita 3 da el primer pedazo del mapa, con el primer número de la clave",r.hay&&/PEDAZO 1 DE 4/.test(r.rot)&&r.num===clave[0]&&new RegExp("primer número: "+clave[0]).test(r.pie)&&r.svg>120,r);
   chequear("el rótulo del pedazo entra en un renglón",r.unRenglon,r.rot);
   chequear("y avisa que hay tres más",await renglon(pg)==="Es un pedazo de un mapa. Hay tres más. Guardalo.",await renglon(pg));
-  chequear("los pedazos van en orden y solo ese está abierto",r.pedazos.length===4&&r.pedazos.map(p=>p.n).join()==="3,10,12,15"&&r.pedazos.map(p=>p.num).join("")===clave&&r.pedazos.map(p=>p.abierta?1:0).join("")==="1000",r.pedazos);
+  chequear("los pedazos van en orden y solo ese está abierto",r.pedazos.length===4&&r.pedazos.map(p=>p.n).join()==="3,10,15,21"&&r.pedazos.map(p=>p.num).join("")===clave&&r.pedazos.map(p=>p.abierta?1:0).join("")==="1000",r.pedazos);
   await pg.screenshot({path:S+"g-mapa-1.jpg"});
   await guardar(pg);
   r=await pg.evaluate(()=>{const m=document.querySelector('.t3-adviento-v[data-n="3"] .t3x-mini-mapa');return m?m.textContent.replace(/\s+/g," ").trim():"";});
@@ -90,11 +90,11 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
 
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-15",{semilla:semilla("2026-12-15",rango(1,14))}));
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-21",{semilla:semilla("2026-12-21",rango(1,20))}));
   await alAdviento(pg);
-  await abrirVentana(pg,15);
+  await abrirVentana(pg,21);
   r=await pg.evaluate(()=>{const m=document.querySelector(".t3-adviento-velo .t3x-mapa");return {rot:m?m.querySelector(".t3x-mapa-rot").textContent:"",num:m?Array.from(m.querySelectorAll(".t3x-mapa-num")).map(x=>x.textContent).join(""):""};});
-  chequear("el 15 da el cuarto pedazo, con el último número",/PEDAZO 4 DE 4/.test(r.rot)&&r.num===clave[3],r);
+  chequear("el 21 da el cuarto pedazo, con el último número",/PEDAZO 4 DE 4/.test(r.rot)&&r.num===clave[3],r);
   chequear("con los cuatro, avisa que el 24 se va a saber para qué",await renglon(pg)==="Están los cuatro. El 24 vas a saber para qué.",await renglon(pg));
   await guardar(pg);
   chequear("sin errores de JavaScript",errores.length===0,errores);
@@ -102,20 +102,20 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
 
   console.log("EL COFRE DEL 24");
   /* después del 24 (ese día hay evento en la hoja), con todo abierto menos el 12: le falta un pedazo */
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-26",{semilla:semilla("2026-12-26",rango(1,23,[12]))}));
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-26",{semilla:semilla("2026-12-26",rango(1,23,[15]))}));
   await alAdviento(pg);
   await abrirVentana(pg,24);await pg.waitForTimeout(500);
   r=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo"),t=v.querySelector(".t3x-tesoro"),falta=Array.from(v.querySelectorAll(".t3x-mapa-falta"));
     return {hay:!!t,falta:falta.map(x=>x.textContent.replace(/\s+/g,"")),nums:Array.from(v.querySelectorAll(".t3x-mapa-num")).map(x=>x.textContent).join(""),ruedas:Array.from(v.querySelectorAll(".t3x-rueda b")).map(x=>x.textContent).join(""),
       boton:!!v.querySelector('[data-cofre="abrir"]'),abierto:!!v.querySelector(".t3x-cofre-abierto"),ancho:t?t.getBoundingClientRect().right<=innerWidth:false};});
   chequear("la ventanita 24 es el cofre: arriba el mapa armado, abajo cuatro ruedas en cero y «abrir»",r.hay&&r.ruedas==="0000"&&r.boton&&!r.abierto&&r.ancho,r);
-  chequear("al mapa le falta el pedazo de la ventanita que no abrió, y lo dice",r.falta.length===1&&r.falta[0]==="?DIC·12"&&r.nums===clave[0]+clave[1]+clave[3]&&await renglon(pg)==="Te faltan pedazos del mapa: abrí la ventanita del 12.",{falta:r.falta,nums:r.nums,pie:await renglon(pg)});
+  chequear("al mapa le falta el pedazo de la ventanita que no abrió, y lo dice",r.falta.length===1&&r.falta[0]==="?DIC·15"&&r.nums===clave[0]+clave[1]+clave[3]&&await renglon(pg)==="Te faltan pedazos del mapa: abrí la ventanita del 15.",{falta:r.falta,nums:r.nums,pie:await renglon(pg)});
   await pg.click('[data-cofre="abrir"]');await pg.waitForTimeout(250);
   r=await pg.evaluate(()=>({guardado:T3.leer("tesoro",null),no:!!document.querySelector(".t3x-cofre.t3x-cofre-no"),abierto:!!document.querySelector(".t3-adviento-velo .t3x-cofre-abierto")}));
   chequear("con la clave mal no se abre, y lo dice",r.guardado===null&&r.no&&!r.abierto&&/^No es\./.test(await renglon(pg)),{r:r,pie:await renglon(pg)});
   await pg.screenshot({path:S+"g-cofre-falta.jpg"});
   await guardar(pg);
-  await abrirVentana(pg,12);await guardar(pg);
+  await abrirVentana(pg,15);await guardar(pg);
   await abrirVentana(pg,24);await pg.waitForTimeout(300);
   r=await pg.evaluate(()=>({falta:document.querySelectorAll(".t3-adviento-velo .t3x-mapa-falta").length,nums:Array.from(document.querySelectorAll(".t3-adviento-velo .t3x-mapa-num")).map(x=>x.textContent).join("")}));
   chequear("con los cuatro pedazos, el mapa muestra la clave entera, de izquierda a derecha",r.falta===0&&r.nums===clave&&await renglon(pg)==="Cuatro números, en el orden del mapa.",{r:r,pie:await renglon(pg)});

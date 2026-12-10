@@ -108,9 +108,9 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   `CONTENIDO_ADVIENTO` (módulo minificado del adviento: esa lista es lo único de ahí que quedó legible, un renglón
   por ventanita con su comentario), y se puede pisar una sola desde `CONFIG.t3.adviento`. Hoy:
   1 Ponyta con el gorro · 2 vale (mimitos) · 3 mapa · 4 el papelito · 5 la ruleta · 6 un casco para Ponyta ·
-  7 el Lego que se arma · 8 elegir la cita · 9 Ponyta con bufanda · 10 mapa · 11 penales · 12 mapa · 13 el cupón ·
+  7 el Lego que se arma · 8 elegir la cita · 9 Ponyta con bufanda · 10 mapa · 11 penales · 12 la Generala · 13 el cupón ·
   14 vale (masajitos) · 15 mapa · 16 la carta de cumple · 17 un sobre de MafiaTCG · 18 guantes para Ponyta ·
-  19 Ponyta reno · 20 la otra cita · 21 la Generala · 22 vale (cafecito en Kuta) · 23 la frase en alemán · 24 el cofre.
+  19 Ponyta reno · 20 la otra cita · 21 mapa · 22 vale (cafecito en Kuta) · 23 la frase en alemán · 24 el cofre.
 - Los tipos "ponyta" y "vale" los dibuja el módulo del adviento. Todo lo demás, `T3.ventanitas` (EXTRAS, cuatro bloques
   seguidos: la base —mapa, cofre, cupón, papelito—, "las que se juegan", "las que le dejan algo a Ponyta o a la carpeta"
   y "las que terminan en la vida real"). Cada tipo se anota con `registrar(tipo,{mini,objeto,pie,montar,adentro})` y el
@@ -126,7 +126,9 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   se corrigen, no se les agregan tildes y nunca llevan `text-transform`. Pidió que la diferencia con las minúsculas sea
   "bien alevosa": cada mayúscula se dibuja aparte. De tres estilos (`sello`, `marcador`, `recortes`) eligió **recortes**:
   letras recortadas de revista. El renglón de abajo queda vacío: no se le agrega texto propio.
-- **La búsqueda del tesoro**: las ventanitas 3, 10, 12 y 15 (`tipo:"mapa"`, `orden` 1 a 4) dan un pedazo de un mapa con un
+- **La búsqueda del tesoro**: las ventanitas 3, 10, 15 y 21 (`tipo:"mapa"`, `orden` 1 a 4; el 10/12/2026 Mati cambió de
+  lugar el pedazo del 12 con la Generala del 21, y los dos que faltaban quedaron en orden: el 15 da el tercero y el 21 el
+  cuarto. El comentario de `CONFIG.t3.tesoro` todavía dice "3, 10, 12 y 15") dan un pedazo de un mapa con un
   número cada una; la del 24 (`tipo:"cofre"`) es un cofre con cuatro ruedas. `CONFIG.t3.tesoro`: `clave` (hoy "2805", por
   el 28/05), `escondite` (lo que dice el papel de adentro; lo dictó Mati: "El tesoro son los recuerdos que hicimos en
   este viaje... Ok no, decime la contraseña y arranca.": lo que viene después de los puntos suspensivos aparece un
@@ -149,7 +151,9 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   todavía no eligió, primero la manda ahí. Si abre tarde y alguna fecha ya pasó, el menú dice "a combinar".
   Guarda en `pv-t3-citas`.
 - **Los penales del 11** (`tipo:"penales"`): cinco tiros, 10 MafiaPoints por gol; ataja "el programador", que elige un
-  palo al azar. **La Generala del 21** (`tipo:"generala"`): una mano, hasta tres tiradas apartando dados; paga escalera 20,
+  palo al azar. Desde el 10/12/2026 (Mati: "mejorá fuerte el diseño") es un estadio de noche: tribuna con flashes, torres de
+  luz, el arco con la red en profundidad, el arquero que se tira entero y, arriba, un tablero con una lamparita por tiro;
+  las reglas y los textos no cambiaron. **La Generala del 12** (`tipo:"generala"`; hasta el 10/12 era la del 21): una mano, hasta tres tiradas apartando dados; paga escalera 20,
   full 30, póker 40, generala 50 y generala servida 100 (lo confirmó Mati). Guardan en `pv-t3-penales` y `pv-t3-generala`.
 - **El cupón del 13** (`tipo:"cupon"`, `pct:30`; Mati lo bajó del 50): 30% en UNA compra de la tienda, la que ella quiera,
   también lo caro. No se aplica solo: la hoja de confirmar de `T3.tienda` trae un botón para usarlo y se puede arrepentir

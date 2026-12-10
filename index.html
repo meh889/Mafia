@@ -4013,7 +4013,7 @@ button.t3x-ticket{width:100%;margin:0;padding:0;border:0;border-radius:0;font:in
 @keyframes t3x-ficha-entra{from{opacity:0;transform:translateY(-22px) scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.t3x-ficha-entra{animation:none}}
 /* ============================================================
-   Las ventanitas que se juegan: la ruleta (5), los penales (11) y la Generala (21).
+   Las ventanitas que se juegan: la ruleta (5), los penales (11) y la Generala (12).
    Sin filtros (filter, backdrop-filter): ver la guía, "Diferencias de Safari".
    ============================================================ */
 
@@ -4064,53 +4064,108 @@ button.t3x-ticket{width:100%;margin:0;padding:0;border:0;border-radius:0;font:in
   .t3x-rul-mesa{width:min(300px,82vw,calc(100vh - var(--t3x-isla,0px) - var(--t3x-rayita,0px) - 430px))}
 }
 
-/* ---- los penales del 11: el arco, el arquero ("el programador") y, abajo, la planilla de los cinco tiros ---- */
-.t3x-pen{display:flex;flex-direction:column;align-items:center;gap:12px;width:332px;max-width:calc(100vw - 36px)}
-.t3x-pen-svg{display:block;width:100%;height:auto;border-radius:8px;overflow:hidden;box-shadow:2px 3px 0 rgba(20,14,10,.3),0 16px 22px rgba(0,0,0,.42);-webkit-tap-highlight-color:transparent}
-.t3x-pen-cartel{font-family:var(--t3-mono);font-weight:600;font-size:8.500px;letter-spacing:.16em;fill:#2B2118}
+/* ---- los penales del 11: el tablero de la tanda y, abajo, el estadio de noche (rehecho el 10/12/2026) ---- */
+.t3x-pen{display:flex;flex-direction:column;align-items:center;gap:0;width:332px;max-width:calc(100vw - 36px)}
+.t3x-pen-svg{display:block;width:100%;height:auto;border-radius:0 0 9px 9px;overflow:hidden;box-shadow:2px 3px 0 rgba(20,14,10,.3),0 18px 26px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.t3x-pen-cartel{font-family:var(--t3-mono);font-weight:700;font-size:7.400px;letter-spacing:.13em;fill:#0A0F1A}
+.t3x-pen-dorsal{font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:15px;fill:#FBF5E7;opacity:.9}
 .t3x-pen-zona{cursor:pointer;outline:none}
-.t3x-pen-arquero,.t3x-pen-pelota,.t3x-pen-grito{pointer-events:none}
-.t3x-pen-zona circle{transition:opacity .2s ease}
-.t3x-pen-zona:active circle:first-of-type{stroke-width:3.600}
-.t3x-pen-zona:focus-visible circle:first-of-type{stroke:#fff;stroke-width:3}
+.t3x-pen-arquero,.t3x-pen-pelota,.t3x-pen-cartelon,.t3x-pen-fogonazo,.t3x-pen-estela,.t3x-pen-haz,.t3x-pen-halo,.t3x-pen-flash{pointer-events:none}
+/* las miras: laten de a una, para que se entienda que se tocan */
+.t3x-pen-mira{transition:opacity .2s ease;animation:t3x-pen-late 1.800s ease-in-out var(--d,0s) infinite}
+@keyframes t3x-pen-late{0%,100%{transform:scale(.9)}50%{transform:scale(1.06)}}
+.t3x-pen-zona:active .t3x-pen-mira circle:first-child{fill:rgba(242,194,74,.4)}
+.t3x-pen-zona:focus-visible .t3x-pen-mira circle:first-child{stroke:#fff;stroke-width:3}
 .t3x-pen-pateando .t3x-pen-zona,.t3x-pen-fin .t3x-pen-zona{pointer-events:none}
-.t3x-pen-pateando .t3x-pen-zona circle,.t3x-pen-fin .t3x-pen-zona circle{opacity:0}
-/* la pelota sale del punto del penal al lugar elegido; el arquero se tira para donde eligió él */
-.t3x-pen-pelota{transition:transform .42s cubic-bezier(.2,.7,.3,1)}
-.t3x-pen-svg[data-tiro="i"] .t3x-pen-pelota{transform:translate(-78px,-130px) scale(.6) rotate(-300deg)}
-.t3x-pen-svg[data-tiro="c"] .t3x-pen-pelota{transform:translate(0,-164px) scale(.6) rotate(240deg)}
-.t3x-pen-svg[data-tiro="d"] .t3x-pen-pelota{transform:translate(78px,-130px) scale(.6) rotate(300deg)}
-/* mientras espera, el arquero se mueve sobre la línea; se queda quieto cuando ella patea y cuando terminó la tanda */
-.t3x-pen-arquero{animation:t3x-pen-espera 1.700s ease-in-out infinite alternate}
-@keyframes t3x-pen-espera{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.t3x-pen-pateando .t3x-pen-mira,.t3x-pen-fin .t3x-pen-mira{opacity:0}
+/* la tribuna: flashes sueltos todo el tiempo; con el gol, salta */
+.t3x-pen-flash{opacity:0;animation:t3x-pen-flash 3.700s linear var(--d,0s) infinite}
+@keyframes t3x-pen-flash{0%,6%,100%{opacity:0}2%{opacity:.95}4%{opacity:.25}}
+.t3x-pen-gol .t3x-pen-flash{animation-duration:.5s}
+.t3x-pen-gol .t3x-pen-hinchada-a{animation:t3x-pen-salta .34s ease-in-out 4 alternate}
+.t3x-pen-gol .t3x-pen-hinchada-b{animation:t3x-pen-salta .34s ease-in-out .17s 4 alternate}
+@keyframes t3x-pen-salta{from{transform:none}to{transform:translateY(-4.500px)}}
+.t3x-pen-halo{animation:t3x-pen-halo 4.200s ease-in-out infinite alternate}
+@keyframes t3x-pen-halo{from{opacity:.75}to{opacity:1}}
+/* la pelota sale del punto del penal al lugar elegido, achicándose (se aleja); la sombra se queda en el pasto */
+.t3x-pen-pelota{transition:transform .5s cubic-bezier(.16,.72,.3,1)}
+.t3x-pen-svg[data-tiro="i"] .t3x-pen-pelota{transform:translate(-74px,-134px) scale(.46) rotate(-420deg)}
+.t3x-pen-svg[data-tiro="c"] .t3x-pen-pelota{transform:translate(0,-136px) scale(.46) rotate(380deg)}
+.t3x-pen-svg[data-tiro="d"] .t3x-pen-pelota{transform:translate(74px,-134px) scale(.46) rotate(420deg)}
+.t3x-pen-bote{animation:t3x-pen-pica 1.400s ease-in-out infinite alternate}
+@keyframes t3x-pen-pica{from{transform:none}to{transform:translateY(-2.500px)}}
+.t3x-pen-pateando .t3x-pen-bote{animation:none}
+.t3x-pen-gol .t3x-pen-bote{animation:t3x-pen-cae .9s cubic-bezier(.4,0,.7,1) both}
+@keyframes t3x-pen-cae{0%{transform:none}22%{transform:translateY(-10px) scale(.94)}100%{transform:translateY(68px) scale(.9)}}
+.t3x-pen-atajada .t3x-pen-bote{animation:t3x-pen-rebota .3s ease-out both}
+@keyframes t3x-pen-rebota{0%{transform:scale(1.250)}100%{transform:none}}
+.t3x-pen-sombra{transition:transform .5s cubic-bezier(.16,.72,.3,1),opacity .5s ease;transform-origin:160px 278px}
+.t3x-pen-svg[data-tiro] .t3x-pen-sombra{opacity:0;transform:translateY(-96px) scale(.3)}
+.t3x-pen-estela{stroke-dasharray:26 100;stroke-dashoffset:26;opacity:0}
+.t3x-pen-svg[data-tiro="i"] .t3x-pen-estela-i,.t3x-pen-svg[data-tiro="c"] .t3x-pen-estela-c,.t3x-pen-svg[data-tiro="d"] .t3x-pen-estela-d{animation:t3x-pen-estela .5s cubic-bezier(.16,.72,.3,1) both}
+@keyframes t3x-pen-estela{0%{stroke-dashoffset:26;opacity:.5;stroke-width:6px}70%{opacity:.28}100%{stroke-dashoffset:-100;opacity:0;stroke-width:1.500px}}
+/* el arquero: se hamaca esperando; cuando patean se tira entero (gira desde la cadera) con los brazos estirados */
+.t3x-pen-arquero{animation:t3x-pen-espera 1.500s ease-in-out infinite alternate}
+@keyframes t3x-pen-espera{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
 .t3x-pen-pateando .t3x-pen-arquero{animation-play-state:paused}
 .t3x-pen-fin .t3x-pen-arquero{animation:none}
-.t3x-pen-cuerpo{transition:transform .36s cubic-bezier(.3,.9,.4,1)}
-.t3x-pen-svg[data-ataja="i"] .t3x-pen-cuerpo{transform:translate(-40px,-6px) rotate(-58deg)}
-.t3x-pen-svg[data-ataja="d"] .t3x-pen-cuerpo{transform:translate(40px,-6px) rotate(58deg)}
-.t3x-pen-svg[data-ataja="c"] .t3x-pen-cuerpo{transform:translate(0,-22px)}
-.t3x-pen-grito{font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:40px;letter-spacing:.04em;fill:#FBF5E7;stroke:#0d131a;stroke-width:5px;paint-order:stroke;opacity:0;pointer-events:none}
-.t3x-pen-gol .t3x-pen-grito,.t3x-pen-atajada .t3x-pen-grito{opacity:1;animation:t3x-pen-grito .5s cubic-bezier(.3,1.5,.5,1) both}
-.t3x-pen-gol .t3x-pen-grito{fill:#F2C24A}
-@keyframes t3x-pen-grito{from{opacity:0;font-size:18px}to{opacity:1;font-size:40px}}
-.t3x-pen-gol .t3x-pen-red{animation:t3x-pen-red .5s ease-out}
-@keyframes t3x-pen-red{0%,100%{transform:none}35%{transform:translateY(-4px)}}
-.t3x-pen-tabla{list-style:none;display:flex;gap:4px;margin:0;padding:8px 10px 6px;background:var(--t3-adviento-ruido),#FBF5E7;transform:rotate(-.8deg);box-shadow:2px 3px 0 rgba(20,14,10,.26),0 10px 16px rgba(0,0,0,.36)}
-.t3x-pen-tabla li{width:50px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.t3x-pen-tabla span{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:1.5px dashed rgba(43,33,24,.4);font:600 17px/1 var(--t3-serif);color:#8F8577}
-.t3x-pen-tabla i{min-height:10px;font:500 7.500px/1.3 var(--t3-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#6E5C46}
-.t3x-pen-toca span{border-style:solid;border-color:#2B2118;color:#2B2118}
-.t3x-pen-gol span{background:#3F7A4F;border:1.5px solid #2B2118;color:#FBF5E7}
-.t3x-pen-gol i{color:#3F7A4F}
-.t3x-pen-atajo span{border:1.5px solid #B33A2B;color:#B33A2B;font-size:22px;line-height:.9}
-.t3x-pen-atajo i{color:#B33A2B}
+.t3x-pen-cuerpo{transition:transform .44s cubic-bezier(.2,.85,.35,1)}
+.t3x-pen-brazo{transition:transform .3s cubic-bezier(.2,.85,.35,1)}
+.t3x-pen-brazo-i{transform:rotate(-118deg)}
+.t3x-pen-brazo-d{transform:rotate(118deg)}
+.t3x-pen-svg[data-ataja] .t3x-pen-brazo-i{transform:rotate(-9deg)}
+.t3x-pen-svg[data-ataja] .t3x-pen-brazo-d{transform:rotate(9deg)}
+.t3x-pen-svg[data-ataja="i"] .t3x-pen-cuerpo{transform:translate(-9px,15px) rotate(-70deg)}
+.t3x-pen-svg[data-ataja="d"] .t3x-pen-cuerpo{transform:translate(9px,15px) rotate(70deg)}
+.t3x-pen-svg[data-ataja="c"] .t3x-pen-cuerpo{transform:translate(0,3px)}
+.t3x-pen-svg[data-ataja="c"] .t3x-pen-brazo-i{transform:rotate(141deg)}
+.t3x-pen-svg[data-ataja="c"] .t3x-pen-brazo-d{transform:rotate(-141deg)}
+.t3x-pen-svg[data-ataja="c"] .t3x-pen-sombra-arq{opacity:1}
+.t3x-pen-sombra-arq{transition:opacity .3s ease}
+.t3x-pen-svg[data-ataja] .t3x-pen-sombra-arq{opacity:0}
+.t3x-pen-gol .t3x-pen-boca{d:path("M-3 -44Q0 -47.500 3 -44")}
+/* gol: la red se sacude donde pegó, tiembla todo, fogonazo y cartelón */
+.t3x-pen-onda{opacity:0}
+.t3x-pen-svg[data-tiro="i"] .t3x-pen-onda{transform:translate(86px,128px)}
+.t3x-pen-svg[data-tiro="c"] .t3x-pen-onda{transform:translate(160px,126px)}
+.t3x-pen-svg[data-tiro="d"] .t3x-pen-onda{transform:translate(234px,128px)}
+.t3x-pen-gol .t3x-pen-onda{animation:t3x-pen-onda .6s ease-out both}
+@keyframes t3x-pen-onda{0%{opacity:.9;r:6px;stroke-width:3px}100%{opacity:0;r:46px;stroke-width:.5px}}
+.t3x-pen-gol .t3x-pen-red{animation:t3x-pen-red .55s ease-out}
+@keyframes t3x-pen-red{0%,100%{transform:none}25%{transform:translateY(-5px)}55%{transform:translateY(1.500px)}}
+.t3x-pen-gol .t3x-pen-mundo{animation:t3x-pen-tiembla .42s linear}
+@keyframes t3x-pen-tiembla{0%,100%{transform:none}15%{transform:translate(-3px,2px)}35%{transform:translate(3px,-2px)}55%{transform:translate(-2px,-1px)}75%{transform:translate(2px,1px)}}
+.t3x-pen-fogonazo{opacity:0}
+.t3x-pen-gol .t3x-pen-fogonazo{animation:t3x-pen-fogonazo .5s ease-out}
+@keyframes t3x-pen-fogonazo{0%{opacity:.6}100%{opacity:0}}
+.t3x-pen-cartelon{opacity:0}
+.t3x-pen-rayos{opacity:0}
+.t3x-pen-grito{font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700;font-style:italic;font-size:46px;letter-spacing:.03em;fill:#FBF5E7;stroke:#0A0F1A;stroke-width:7px;stroke-linejoin:round;paint-order:stroke}
+.t3x-pen-gol .t3x-pen-cartelon,.t3x-pen-atajada .t3x-pen-cartelon{opacity:1;animation:t3x-pen-grito .5s cubic-bezier(.3,1.6,.5,1) both}
+.t3x-pen-gol .t3x-pen-grito{font-size:74px;fill:#F2C24A}
+.t3x-pen-gol .t3x-pen-rayos{opacity:.55}
+.t3x-pen-atajada .t3x-pen-grito{fill:#F4B8A6}
+@keyframes t3x-pen-grito{from{opacity:0;transform:scale(.3) rotate(-14deg)}to{opacity:1;transform:rotate(-5deg)}}
+/* el tablero: va pegado arriba de la cancha, como el del estadio. Una lamparita por tiro y, a la derecha, los goles */
+.t3x-pen-tabla{list-style:none;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:7px;margin:0;padding:8px 12px 7px;border-radius:9px 9px 0 0;background:linear-gradient(#141B2A,#0A0F1A);border-bottom:2px solid #F2C24A;box-shadow:2px 3px 0 rgba(20,14,10,.3)}
+.t3x-pen-tabla::before{content:"penales";margin-right:auto;font:600 8.500px/1 var(--t3-mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(251,245,231,.6)}
+.t3x-pen-tabla::after{content:attr(data-goles);min-width:30px;margin-left:8px;padding:3px 0 2px;border-radius:4px;background:#05080F;box-shadow:inset 0 0 0 1px rgba(242,194,74,.35);font:700 27px/1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;text-align:center;color:#F2C24A}
+.t3x-pen-tabla li{position:relative;width:30px;display:flex;flex-direction:column;align-items:center}
+.t3x-pen-tabla span{display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(251,245,231,.2);background:#05080F;font:700 15px/1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:rgba(251,245,231,.35)}
+.t3x-pen-tabla i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.t3x-pen-toca span{border-color:#F2C24A;color:#F2C24A;animation:t3x-pen-toca 1.100s ease-in-out infinite alternate}
+@keyframes t3x-pen-toca{from{box-shadow:0 0 0 0 rgba(242,194,74,.5)}to{box-shadow:0 0 0 5px rgba(242,194,74,0)}}
+.t3x-pen-fin .t3x-pen-toca span{animation:none}
+.t3x-pen-gol span{background:#3FA35C;border-color:#BFF0C8;color:#05210F;animation:t3x-pen-prende .4s cubic-bezier(.3,1.7,.5,1)}
+.t3x-pen-atajo span{background:#3A1410;border-color:#E0705C;color:#F4B8A6;font-size:20px;line-height:.9;animation:t3x-pen-prende .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes t3x-pen-prende{from{transform:scale(.4)}to{transform:none}}
 .t3x-pen-abajo{min-height:8px;display:flex;justify-content:center}
 .t3x-pen-fin+.t3x-pen-abajo{min-height:54px}
 /* en la redonda el número va abajo: la pelota, arriba */
 .t3x-mini-pen{align-items:flex-start;background:var(--t3-adviento-ruido),repeating-linear-gradient(#3F7A4F 0 9px,#37704A 9px 18px)}
 .t3x-mini-pen svg{display:block;width:54%;height:auto;margin-top:11%}
 
-/* ---- la Generala del 21: el anotador de papel y el paño con los cinco dados ---- */
+/* ---- la Generala del 12: el anotador de papel y el paño con los cinco dados ---- */
 /* (el renglón de abajo, siempre con lugar para dos renglones: lo pide con dosRenglones al anotarse) */
 .t3x-pista-doble .t3-adviento-pista{min-height:48px}
 .t3x-gen{display:flex;flex-direction:column;align-items:center;gap:14px;width:330px;max-width:calc(100vw - 36px)}
@@ -4146,9 +4201,11 @@ button.t3x-ticket{width:100%;margin:0;padding:0;border:0;border-radius:0;font:in
 .t3x-mini-gen-dados svg:last-child{transform:rotate(7deg)}
 .t3x-mini-gen b{font:600 13px/1 var(--t3-serif);color:#FBF5E7}
 @media (prefers-reduced-motion:reduce){
-  .t3x-pen-pelota,.t3x-pen-cuerpo,.t3x-gen-dado{transition:none}
-  .t3x-pen-arquero{animation:none}
-  .t3x-pen-gol .t3x-pen-grito,.t3x-pen-atajada .t3x-pen-grito,.t3x-pen-gol .t3x-pen-red,.t3x-gen-rueda{animation:none}
+  .t3x-pen-pelota,.t3x-pen-cuerpo,.t3x-pen-brazo,.t3x-pen-sombra,.t3x-gen-dado{transition:none}
+  .t3x-pen-svg *,.t3x-pen-tabla span{animation:none!important}
+  .t3x-pen-gol .t3x-pen-bote{transform:translateY(68px) scale(.9)}
+  .t3x-pen-gol .t3x-pen-cartelon,.t3x-pen-atajada .t3x-pen-cartelon{transform:rotate(-5deg)}
+  .t3x-gen-rueda{animation:none}
 }
 /* ============================================================
    Las ventanitas que le dejan algo a Ponyta o a la carpeta: los regalos (6 y 18), el Lego que se arma (7),
@@ -11242,11 +11299,14 @@ var INK="#0d131a";var CONTENIDO_ADVIENTO=[
 /*10*/{tipo:"mapa",orden:2},
 /*11 · cinco penales: cada gol, 10 MafiaPoints. Una sola tanda. */
       {tipo:"penales",tiros:5,porGol:10},
-/*12*/{tipo:"mapa",orden:3},
+/*12 · una mano de Generala, con tres tiradas. Los puntos los confirmó Mati. (Estaba el 21: Mati la cambió de lugar con
+       el pedazo de mapa del 12, el 10/12/2026.) */
+      {tipo:"generala",premios:{escalera:20,full:30,poker:40,generala:50,servida:100}},
 /*13 · el cupón: 30% (Mati lo bajó del 50) en UNA compra de la tienda, la que quiera */
       {tipo:"cupon",pct:30},
 /*14*/{tipo:"vale",que:"masajitos: quince minutos de reloj",corto:"masajitos",mini:"masajitos",letra:"Sin preguntar “¿ya está?” a los cinco."},
-/*15*/{tipo:"mapa",orden:4},
+/*15 · el tercer pedazo del mapa (hasta el 10/12/2026 era el cuarto: al mudarse el del 12 al 21, quedaron en orden) */
+      {tipo:"mapa",orden:3},
 /*16 · su cumple: una carta de Mati (el texto es de él, literal). Al abrirla hay fuegos artificiales y, desde que abre
        la ventanita, la solapa de Ponyta se llena de globos por todo ese día. */
       {tipo:"carta",texto:"Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gustando Mafiapp, lo armé con mucho cariño."},
@@ -11257,8 +11317,8 @@ var INK="#0d131a";var CONTENIDO_ADVIENTO=[
 /*19*/{tipo:"ponyta",traje:"reno",texto:"Se ofreció para tirar del trineo. Papá Noel le dijo que no, por el tema de los incendios."},
 /*20 · otra cita, para el sábado 26: las tres opciones que no eligió el 8 (la D, sin los sushitos) */
       {tipo:"cita",ronda:2,dia:"2026-12-26"},
-/*21 · una mano de Generala, con tres tiradas. Los puntos los confirmó Mati. */
-      {tipo:"generala",premios:{escalera:20,full:30,poker:40,generala:50,servida:100}},
+/*21 · el último pedazo del mapa (ver el 12) */
+      {tipo:"mapa",orden:4},
 /*22*/{tipo:"vale",que:"cafecito en Kuta",corto:"cafecito",mini:"Kuta",letra:"Con algo dulce (o salado), obvio. Invito yo."},
 /*23 · una frase en alemán (ella colecciona cartas de Ponyta en todos los idiomas, y él tiene varias en alemán). La tiene
        que traducir eligiendo entre tres (dos son en chiste) y después decírsela a él, en alemán. La frase la pidió Mati:
@@ -19688,7 +19748,7 @@ T3.ventanitas={es:es,mini:mini,objeto:objeto,pie:pie,montar:montar,adentro:adent
 
 /* ------------------------------------------------------------
    LAS VENTANITAS QUE SE JUEGAN (repaso del 26/11/2026 con Mati): la ruleta del 5, los penales del 11 y la Generala
-   del 21. Las tres dan MafiaPoints (los de la tienda) y se juegan UNA sola vez: lo que salió queda guardado y, si
+   del 12 (hasta el 10/12/2026 iba el 21). Las tres dan MafiaPoints (los de la tienda) y se juegan UNA sola vez: lo que salió queda guardado y, si
    vuelve a abrir la ventanita, ve cómo terminó. Si la cierra sin jugar, la espera.
 
    · LA RULETA (5; tipo "ruleta"). La idea y los números son de Mati: "3.113 días juntos. Estos días pueden pasarse a
@@ -19868,54 +19928,134 @@ function pelotaSVG(){
   return '<circle r="13" fill="#FBF9F4" stroke="#0d131a" stroke-width="2.200"/><path d="M0 -5.500L5.200 -1.700L3.200 4.400H-3.200L-5.200 -1.700Z" fill="#0d131a"/>'+
     '<path d="M0 -5.500V-12M5.200 -1.700L11.400 -3.700M3.200 4.400L7 9.800M-3.200 4.400L-7 9.800M-5.200 -1.700L-11.400 -3.700" stroke="#0d131a" stroke-width="1.600" stroke-linecap="round"/>';
 }
-/* el arquero: "el programador". Un muñeco de buzo azul con guantes amarillos (no es nadie en particular) */
+/* EL ESTADIO (10/12/2026: Mati pidió "mejorar fuerte el diseño"). Una cancha de noche, mirada desde atrás del punto del
+   penal: las torres de luz, la tribuna (con flashes), los carteles, el arco con su red en profundidad y el pasto en
+   perspectiva. Las reglas no cambiaron: tres lugares, el arquero elige uno al azar. Todo es SVG con transformaciones
+   y opacidad (sin filtros). */
+/* el arquero: "el programador". Un muñeco de buzo azul con guantes amarillos (no es nadie en particular). Está dibujado
+   con la cadera en (0,0): así gira entero cuando se tira. Los brazos giran aparte, desde el hombro. */
 function arqueroSVG(){
   var T="#0d131a";
+  function brazo(k){
+    return '<g transform="translate('+(k*17)+' -34)"><g class="t3x-pen-brazo t3x-pen-brazo-'+(k<0?"i":"d")+'">'+
+      '<path d="M0 0V-30" stroke="'+T+'" stroke-width="11" stroke-linecap="round"/><path d="M0 0V-30" stroke="#2F4A7A" stroke-width="7" stroke-linecap="round"/>'+
+      '<path d="M0 -17V-22" stroke="#FBF5E7" stroke-width="7" opacity=".5"/>'+
+      '<circle cy="-35" r="9.500" fill="#F2C24A" stroke="'+T+'" stroke-width="2.200"/><path d="M-4 -39.500V-33M0 -41V-33M4 -39.500V-33" stroke="'+T+'" stroke-width="1.200" stroke-linecap="round" opacity=".55"/></g></g>';
+  }
   return '<g class="t3x-pen-arquero"><g class="t3x-pen-cuerpo">'+
-    '<path d="M-9 0V-22M9 0V-22" stroke="'+T+'" stroke-width="9" stroke-linecap="round"/><path d="M-9 0V-22M9 0V-22" stroke="#2B2118" stroke-width="5" stroke-linecap="round"/>'+
-    '<path d="M-22 -50L-36 -74M22 -50L36 -74" stroke="'+T+'" stroke-width="11" stroke-linecap="round"/><path d="M-22 -50L-36 -74M22 -50L36 -74" stroke="#2F4A7A" stroke-width="7" stroke-linecap="round"/>'+
-    '<rect x="-17" y="-58" width="34" height="40" rx="9" fill="#2F4A7A" stroke="'+T+'" stroke-width="2.200"/>'+
-    '<path d="M-6 -52H6" stroke="#FBF5E7" stroke-width="2.600" stroke-linecap="round" opacity=".85"/>'+
-    '<circle cx="-38" cy="-79" r="8.500" fill="#F2C24A" stroke="'+T+'" stroke-width="2.200"/><circle cx="38" cy="-79" r="8.500" fill="#F2C24A" stroke="'+T+'" stroke-width="2.200"/>'+
-    '<circle cy="-71" r="12" fill="#F1D7B0" stroke="'+T+'" stroke-width="2.200"/>'+
-    '<path d="M-12 -74Q0 -90 12 -74Q6 -80 0 -80Q-6 -80 -12 -74Z" fill="#2B2118"/>'+
-    '<circle cx="-4.500" cy="-70" r="3.400" fill="none" stroke="'+T+'" stroke-width="1.500"/><circle cx="4.500" cy="-70" r="3.400" fill="none" stroke="'+T+'" stroke-width="1.500"/><path d="M-1.100 -70H1.100" stroke="'+T+'" stroke-width="1.500"/>'+
+    '<ellipse class="t3x-pen-sombra-arq" cy="41" rx="24" ry="4.500" fill="rgba(6,12,10,.42)"/>'+
+    /* las piernas, con medias */
+    '<path d="M-8 0L-12 36M8 0L12 36" stroke="'+T+'" stroke-width="10" stroke-linecap="round"/><path d="M-8 0L-12 36M8 0L12 36" stroke="#1F2A3F" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M-10.700 22L-12 36M10.700 22L12 36" stroke="#F2C24A" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M-17 39H-8M8 39H17" stroke="'+T+'" stroke-width="6" stroke-linecap="round"/>'+
+    /* el buzo */
+    '<path d="M-17 -40Q0 -46 17 -40L16 0Q0 5 -16 0Z" fill="#2F4A7A" stroke="'+T+'" stroke-width="2.200" stroke-linejoin="round"/>'+
+    '<path d="M-17 -27Q0 -23 17 -27" fill="none" stroke="#FBF5E7" stroke-width="3.400" opacity=".8"/><text class="t3x-pen-dorsal" y="-8" text-anchor="middle">1</text>'+
+    /* los brazos van adelante del buzo: al medio, abraza la pelota contra la panza */
+    brazo(-1)+brazo(1)+
+    /* la cabeza: pelo, anteojos */
+    '<circle cy="-52" r="12" fill="#F1D7B0" stroke="'+T+'" stroke-width="2.200"/>'+
+    '<path d="M-12 -55Q0 -71 12 -55Q6 -61 0 -61Q-6 -61 -12 -55Z" fill="#2B2118"/>'+
+    '<circle cx="-4.500" cy="-51" r="3.400" fill="rgba(251,245,231,.5)" stroke="'+T+'" stroke-width="1.500"/><circle cx="4.500" cy="-51" r="3.400" fill="rgba(251,245,231,.5)" stroke="'+T+'" stroke-width="1.500"/><path d="M-1.100 -51H1.100" stroke="'+T+'" stroke-width="1.500"/>'+
+    '<path class="t3x-pen-boca" d="M-3 -45H3" stroke="'+T+'" stroke-width="1.500" stroke-linecap="round"/>'+
     '</g></g>';
 }
+/* dónde termina la pelota en cada lugar (y a dónde se estira el arquero) */
+var PUNTO={i:[86,128],c:[160,126],d:[234,128]},SALE=[160,262];
+function tribunaSVG(){
+  /* la hinchada: puntitos en filas, siempre los mismos (sin azar: así no cambia entre una vez y otra) */
+  var s=["",""],h=20261211,col=["#E8DCC4","#C96A4A","#7FA7D9","#F2C24A","#B9C2CF","#D98BA6","#8FBF8A","#F1D7B0"];
+  function r(){h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff;}
+  for(var f=0;f<5;f++){
+    var y=30+f*12.500,paso=9.400-f*.25;
+    for(var x=6+(f%2)*4.500;x<316;x+=paso){
+      if(r()<.1)continue;
+      var c=col[Math.floor(r()*col.length)],yy=y+r()*3-1.500;
+      s[(Math.floor(x/26)+f)%2]+='<circle cx="'+x.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(3.300+f*.18).toFixed(2)+'" fill="'+c+'"/>';
+    }
+  }
+  var fl="",pos=[[38,36],[96,58],[141,31],[189,69],[230,44],[279,60],[302,33],[64,71]];
+  pos.forEach(function(q,i){fl+='<path class="t3x-pen-flash" style="--d:'+(i*.83%3.700).toFixed(2)+'s" transform="translate('+q[0]+' '+q[1]+')" d="M0 -6L1.400 -1.400L6 0L1.400 1.400L0 6L-1.400 1.400L-6 0L-1.400 -1.400Z" fill="#fff"/>';});
+  return '<g class="t3x-pen-tribuna"><path d="M0 22Q160 10 320 22V104H0Z" fill="#141C2E"/>'+
+    '<path d="M0 46Q160 36 320 46M0 71Q160 62 320 71" stroke="rgba(251,245,231,.07)" stroke-width="1.500" fill="none"/>'+
+    '<g class="t3x-pen-hinchada t3x-pen-hinchada-a">'+s[0]+'</g><g class="t3x-pen-hinchada t3x-pen-hinchada-b">'+s[1]+'</g>'+fl+
+    '<path d="M0 22Q160 10 320 22V104H0Z" fill="url(#t3xPenSombra)"/></g>';
+}
+function torreSVG(x,k){
+  var L="";
+  for(var i=0;i<3;i++)for(var j=0;j<2;j++)L+='<circle cx="'+(x+(i-1)*7)+'" cy="'+(9+j*7)+'" r="2.600" fill="#FFF6D8"/>';
+  return '<path d="M'+x+' 20V100" stroke="#0A0F1A" stroke-width="3"/><rect x="'+(x-12.500)+'" y="3" width="25" height="18" rx="2" fill="#0A0F1A"/>'+L+
+    '<path class="t3x-pen-haz" d="M'+x+' 12L'+(x+k*150)+' 300H'+(x+k*10)+'Z" fill="url(#t3xPenHaz)"/>'+
+    '<circle class="t3x-pen-halo" cx="'+x+'" cy="12" r="26" fill="url(#t3xPenHalo)"/>';
+}
 function canchaSVG(){
-  var red="",x,y;
-  for(x=52;x<280;x+=19)red+='M'+x+' 36V148';
-  for(y=52;y<150;y+=16)red+='M40 '+y+'H280';
-  return '<svg class="t3x-pen-svg" viewBox="0 0 320 262" role="group" aria-label="El arco">'+
-    '<rect x="0" y="0" width="320" height="262" rx="6" fill="#1C2B24"/>'+
-    /* el cartel de atrás */
-    '<rect x="78" y="8" width="164" height="19" rx="2" fill="#FBF5E7"/><text class="t3x-pen-cartel" x="160" y="21.500" text-anchor="middle">ATAJA: EL PROGRAMADOR</text>'+
-    /* el pasto, a franjas */
-    '<rect x="0" y="150" width="320" height="112" fill="#3F7A4F"/><path d="M0 150H320V172H0ZM0 194H320V216H0ZM0 238H320V262H0Z" fill="#37704A"/>'+
-    '<path d="M0 262V150H320V262" fill="none"/><rect x="0" y="0" width="320" height="262" rx="6" fill="none" stroke="rgba(251,245,231,.2)" stroke-width="1.500"/>'+
-    /* la red y el arco */
-    '<g class="t3x-pen-red"><rect x="40" y="36" width="240" height="114" fill="rgba(251,245,231,.05)"/><path d="'+red+'" stroke="rgba(251,245,231,.34)" stroke-width="1" fill="none"/></g>'+
-    '<path d="M36 152V32H284V152" fill="none" stroke="#FBF5E7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'+
-    '<path d="M20 152H300" stroke="rgba(251,245,231,.75)" stroke-width="2.400"/>'+
+  /* la red: el fondo (más chico, corrido hacia arriba: la profundidad), los costados y el techo */
+  var red="",x,y,i,AX=40,BX=280,AY=70,PISO=176,fx0=62,fx1=258,fy0=84,fy1=166;
+  for(i=0;i<=12;i++){x=fx0+(fx1-fx0)*i/12;red+="M"+x.toFixed(1)+" "+fy0+"V"+fy1;var xt=AX+(BX-AX)*i/12;red+="M"+xt.toFixed(1)+" "+AY+"L"+x.toFixed(1)+" "+fy0;}
+  for(i=0;i<=6;i++){y=fy0+(fy1-fy0)*i/6;red+="M"+fx0+" "+y.toFixed(1)+"H"+fx1;var yt=AY+(PISO-AY)*i/6;red+="M"+AX+" "+yt.toFixed(1)+"L"+fx0+" "+y.toFixed(1)+"M"+BX+" "+yt.toFixed(1)+"L"+fx1+" "+y.toFixed(1);}
+  /* el pasto: franjas que se ensanchan hacia acá */
+  var fr="",ys=[176,188,203,222,246,276,300];
+  for(i=0;i<ys.length-1;i+=2)fr+="M0 "+ys[i]+"H320V"+ys[i+1]+"H0Z";
+  /* el trapo colgado de la tribuna dice quién ataja; la baranda de abajo queda lisa (el arco la tapa) */
+  var cartel='<g transform="rotate(-1.200 160 40)"><path d="M92 31Q160 27 228 31L227 49Q160 45 93 49Z" fill="#FBF5E7" stroke="#0A0F1A" stroke-width="1.200"/>'+
+    '<path d="M92 31L88 27M228 31L232 27" stroke="#FBF5E7" stroke-width="1"/><text class="t3x-pen-cartel" x="160" y="42.300" text-anchor="middle">ATAJA: EL PROGRAMADOR</text></g>',baranda="";
+  for(i=0;i<16;i++)baranda+="M"+(10+i*20)+" 109.500l1.100 2.300 2.500.300-1.900 1.700.500 2.500-2.200-1.300-2.200 1.300.500-2.500-1.900-1.700 2.500-.300z";
+  return '<svg class="t3x-pen-svg" viewBox="0 0 320 300" role="group" aria-label="El arco">'+
+    '<defs>'+
+    '<linearGradient id="t3xPenCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070C18"/><stop offset="1" stop-color="#1A2B4C"/></linearGradient>'+
+    '<linearGradient id="t3xPenSombra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070C18" stop-opacity=".1"/><stop offset="1" stop-color="#070C18" stop-opacity=".5"/></linearGradient>'+
+    '<linearGradient id="t3xPenHaz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".2"/><stop offset=".7" stop-color="#FFF6D8" stop-opacity="0"/></linearGradient>'+
+    '<radialGradient id="t3xPenHalo"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".75"/><stop offset=".3" stop-color="#FFF6D8" stop-opacity=".22"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="t3xPenLuz" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#EAF7C8" stop-opacity=".3"/><stop offset=".6" stop-color="#EAF7C8" stop-opacity=".05"/><stop offset="1" stop-color="#04110A" stop-opacity=".4"/></radialGradient>'+
+    '<radialGradient id="t3xPenRayo"><stop offset="0" stop-color="#F2C24A" stop-opacity=".95"/><stop offset="1" stop-color="#F2C24A" stop-opacity="0"/></radialGradient>'+
+    '</defs>'+
+    '<g class="t3x-pen-mundo">'+
+    '<rect width="320" height="300" fill="url(#t3xPenCielo)"/>'+
+    tribunaSVG()+
+    /* los carteles de la baranda */
+    cartel+'<rect x="0" y="104" width="320" height="17" fill="#0A0F1A"/><path d="M0 104H320M0 121H320" stroke="rgba(242,194,74,.5)" stroke-width="1"/>'+
+    '<path d="'+baranda+'" fill="rgba(242,194,74,.42)"/>'+
+    /* el pasto */
+    '<rect x="0" y="121" width="320" height="179" fill="#2C7A49"/><path d="M0 121H320V132H0ZM0 145H320V160H0Z" fill="#256C40"/><path d="'+fr+'" fill="#256C40"/>'+
+    '<rect x="0" y="121" width="320" height="179" fill="url(#t3xPenLuz)"/>'+
+    /* las líneas: la de fondo, el área chica y la medialuna del punto */
+    '<path d="M0 176H320" stroke="rgba(251,245,231,.82)" stroke-width="2.600"/>'+
+    '<path d="M22 176L-18 232H338L298 176" fill="none" stroke="rgba(251,245,231,.5)" stroke-width="2.200"/>'+
+    '<ellipse cx="160" cy="268" rx="5" ry="2" fill="rgba(251,245,231,.75)"/>'+
+    torreSVG(17,1)+torreSVG(303,-1)+
+    /* el arco: la red atrás, los palos adelante */
+    '<g class="t3x-pen-red"><path d="M'+AX+' '+AY+'H'+BX+'L'+fx1+' '+fy0+'V'+fy1+'L'+BX+' '+PISO+'H'+AX+'L'+fx0+' '+fy1+'V'+fy0+'Z" fill="rgba(9,14,26,.28)"/>'+
+    '<path d="'+red+'" stroke="rgba(251,245,231,.4)" stroke-width=".900" fill="none"/>'+
+    '<circle class="t3x-pen-onda" r="20" fill="none" stroke="#FBF5E7" stroke-width="2"/></g>'+
+    '<path d="M'+AX+' '+(PISO+2)+'V'+AY+'H'+BX+'V'+(PISO+2)+'" fill="none" stroke="#0A0F1A" stroke-width="9.500" stroke-linejoin="round" stroke-linecap="round" opacity=".55" transform="translate(1.500 2)"/>'+
+    '<path d="M'+AX+' '+(PISO+2)+'V'+AY+'H'+BX+'V'+(PISO+2)+'" fill="none" stroke="#FBF5E7" stroke-width="7.500" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '<path d="M'+(AX-1.800)+' '+(PISO+1)+'V'+(AY-1.800)+'H'+(BX-2)+'" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".9"/>'+
+    '<g transform="translate(160 136)">'+arqueroSVG()+'</g>'+
     /* dónde se puede patear */
-    LADOS.map(function(l,i){var cx=[82,160,238][i],cy=l==="c"?58:92;
-      return '<g class="t3x-pen-zona" data-pen="'+l+'" role="button" tabindex="0" aria-label="Patear '+NOM_LADO[l]+'"><rect x="'+(40+i*80)+'" y="36" width="80" height="114" fill="transparent"/>'+
-        '<circle cx="'+cx+'" cy="'+cy+'" r="19" fill="none" stroke="#F2C24A" stroke-width="2" stroke-dasharray="4 5"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#F2C24A"/></g>';}).join("")+
-    '<g transform="translate(160 150)">'+arqueroSVG()+'</g>'+
-    /* el punto del penal y la pelota */
-    '<ellipse cx="160" cy="236" rx="16" ry="4" fill="rgba(13,19,26,.3)"/><circle cx="160" cy="226" r="2.500" fill="#FBF5E7" opacity=".6"/>'+
-    '<g transform="translate(160 222)"><g class="t3x-pen-pelota">'+pelotaSVG()+'</g></g>'+
-    '<text class="t3x-pen-grito" x="160" y="204" text-anchor="middle"></text></svg>';
+    LADOS.map(function(l,i){var q=PUNTO[l];
+      return '<g class="t3x-pen-zona" data-pen="'+l+'" role="button" tabindex="0" aria-label="Patear '+NOM_LADO[l]+'"><rect x="'+(40+i*80)+'" y="66" width="80" height="112" fill="transparent"/>'+
+        '<g transform="translate('+q[0]+' '+q[1]+')"><g class="t3x-pen-mira" style="--d:'+(i*.28)+'s"><circle r="18" fill="rgba(242,194,74,.1)" stroke="#F2C24A" stroke-width="2"/><circle r="9" fill="none" stroke="#F2C24A" stroke-width="1.400" opacity=".7"/>'+
+        '<path d="M0 -24V-13M0 13V24M-24 0H-13M13 0H24" stroke="#F2C24A" stroke-width="2" stroke-linecap="round"/><circle r="2.600" fill="#F2C24A"/></g></g></g>';}).join("")+
+    /* la estela, el punto del penal y la pelota */
+    LADOS.map(function(l){var q=PUNTO[l];return '<path class="t3x-pen-estela t3x-pen-estela-'+l+'" d="M'+SALE[0]+' '+SALE[1]+'Q'+((SALE[0]+q[0])/2)+' '+(q[1]+48)+' '+q[0]+' '+q[1]+'" pathLength="100" fill="none" stroke="#FBF5E7" stroke-width="5" stroke-linecap="round"/>';}).join("")+
+    '<ellipse class="t3x-pen-sombra" cx="160" cy="278" rx="17" ry="4.500" fill="rgba(6,12,10,.42)"/>'+
+    '<g transform="translate('+SALE[0]+' '+SALE[1]+')"><g class="t3x-pen-pelota"><g class="t3x-pen-bote"><g transform="scale(1.200)">'+pelotaSVG()+'</g></g></g></g>'+
+    '</g>'+
+    /* el fogonazo y el grito */
+    '<rect class="t3x-pen-fogonazo" width="320" height="300" fill="#FFF6D8"/>'+
+    '<g transform="translate(160 226)"><g class="t3x-pen-cartelon"><circle class="t3x-pen-rayos" r="92" fill="url(#t3xPenRayo)"/>'+
+    '<text class="t3x-pen-grito" y="16" text-anchor="middle"></text></g></g>'+
+    '<rect width="320" height="300" rx="8" fill="none" stroke="rgba(251,245,231,.16)" stroke-width="1.500"/></svg>';
 }
 function tablaPen(it,p){
   var n=cuantosTiros(it),s="";
   for(var i=0;i<n;i++){var v=p.tiros[i];s+='<li class="'+(v==null?(i===p.tiros.length?"t3x-pen-toca":""):v?"t3x-pen-gol":"t3x-pen-atajo")+'"><span>'+(v===0?"×":(i+1))+'</span><i>'+(v==null?"":v?"gol":"atajó")+'</i></li>';}
-  return '<ol class="t3x-pen-tabla" aria-label="Los '+n+' penales">'+s+'</ol>';
+  return '<ol class="t3x-pen-tabla" data-goles="'+goles(p)+'" aria-label="Los '+n+' penales">'+s+'</ol>';
 }
 function finPen(it,p){return p.tiros.length>=cuantosTiros(it);}
 function penalesHTML(it,n,f){
   var p=pen(),fin=finPen(it,p);
-  return '<div class="t3x-pen'+(fin?" t3x-pen-fin":"")+'">'+canchaSVG()+tablaPen(it,p)+'</div>'+
+  return '<div class="t3x-pen'+(fin?" t3x-pen-fin":"")+'">'+tablaPen(it,p)+canchaSVG()+'</div>'+
     '<div class="t3x-pen-abajo">'+(fin&&goles(p)?K.fichaHTML(goles(p)*porGol(it)):"")+'</div>';
 }
 function dichoPen(it,p,recien){
@@ -19931,7 +20071,7 @@ function montarPenales(it,n,f,velo,limpiezas){
   limpiezas.push(function(){tt.forEach(clearTimeout);});
   /* con "reducir movimiento" la pelota y el arquero no viajan (aparecen donde terminan), pero el resultado igual se
      queda un momento a la vista antes del tiro que sigue */
-  var R=K.reducido(),T_RESULTADO=R?0:430,T_SIGUE=R?950:1450;
+  var R=K.reducido(),T_RESULTADO=R?0:520,T_SIGUE=R?950:1900;
   function luego(fn,ms){tt.push(setTimeout(fn,ms));}
   function patear(lado){
     var p=pen();

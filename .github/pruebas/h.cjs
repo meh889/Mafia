@@ -1,5 +1,5 @@
 /* Laboratorio · las ventanitas del adviento que se juegan (repaso con Mati del 26/11/2026): la ruleta del 5, los penales
-   del 11 y la Generala del 21. Las tres dan MafiaPoints y se juegan una sola vez. Acá se prueban las reglas (sin
+   del 11 y la Generala del 12 (hasta el 10/12/2026 era la del 21). Las tres dan MafiaPoints y se juegan una sola vez. Acá se prueban las reglas (sin
    pantalla) y cada una jugada tocando la pantalla, con la suerte arreglada (T3.ventanitas._juegos.conAzar) para que
    salga lo que cada prueba necesita. También: cerrar a mitad de camino, volver a entrar y que nunca se cobre dos veces. */
 const {servir,abrir,chequear,resumen,motor}=require("./comun.cjs");
@@ -169,8 +169,8 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   await ctx.close();
 
   console.log("LA GENERALA · las reglas");
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-21",{semilla:semilla("2026-12-21",rango(1,20))}));
-  r=await pg.evaluate(()=>{const J=T3.ventanitas._juegos,it=T3.adviento.contenido(21),j=d=>J.juegoDe(d),p=(d,t)=>J.puntosDe(it,d,t);
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-12",{semilla:semilla("2026-12-12",rango(1,11))}));
+  r=await pg.evaluate(()=>{const J=T3.ventanitas._juegos,it=T3.adviento.contenido(12),j=d=>J.juegoDe(d),p=(d,t)=>J.puntosDe(it,d,t);
     return {juegos:[j([1,2,3,4,5]),j([6,2,4,3,5]),j([3,1,6,5,4]),j([1,2,3,4,6]),j([1,2,4,5,6]),j([2,2,3,3,3]),j([4,1,4,4,4]),j([6,6,6,6,6]),j([1,1,2,2,3]),j([5,5,5,2,3]),j([1,2,3,4])],
       puntos:[p([1,2,3,4,5],3).puntos,p([2,2,3,3,3],2).puntos,p([4,1,4,4,4],1).puntos,p([6,6,6,6,6],2).puntos,p([6,6,6,6,6],3).puntos,p([1,1,2,2,3],3).puntos],
       servida:p([3,3,3,3,3],1),noServida:p([3,3,3,3,3],2).juego,
@@ -183,10 +183,10 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   chequear("con dados de verdad, de entrada casi siempre no hay nada (lo esperable: 4,6% escalera, 3,9% full, 1,9% póker)",r.azar.nada>87.5&&r.azar.nada<91.5&&r.azar.escalera>3.9&&r.azar.escalera<5.4&&r.azar.full>3.2&&r.azar.full<4.6&&r.azar.poker>1.4&&r.azar.poker<2.5,r.azar);
 
   console.log("LA GENERALA · una mano, hasta la generala");
-  await alAdviento(pg);await abrirVentana(pg,21);
+  await alAdviento(pg);await abrirVentana(pg,12);
   r=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo");return {anotador:v.querySelector(".t3x-gen-anotador").innerText.replace(/\s+/g," ").trim(),dados:v.querySelectorAll(".t3x-gen-dado").length,apagados:v.querySelectorAll(".t3x-gen-dado:disabled").length,
     botones:Array.from(v.querySelectorAll("[data-gen]")).filter(x=>x.getAttribute("data-gen")!=="dado").map(x=>x.getAttribute("data-gen")).join(),tiro:v.querySelector(".t3x-gen-tiro").textContent,entra:v.querySelector(".t3-adviento-guardar").getBoundingClientRect().bottom<=innerHeight+1}});
-  chequear("la ventanita 21 es el anotador, con lo que paga cada juego, y el paño con cinco dados sin tirar",/Generala/.test(r.anotador)&&/paga en MafiaPoints/i.test(r.anotador)&&/Escalera 20 Full 30 Póker 40 Generala 50 Generala servida 100/.test(r.anotador)&&r.dados===5&&r.apagados===5&&r.botones==="tirar"&&/sin tirar/.test(r.tiro)&&r.entra,r);
+  chequear("la ventanita 12 es el anotador, con lo que paga cada juego, y el paño con cinco dados sin tirar",/Generala/.test(r.anotador)&&/paga en MafiaPoints/i.test(r.anotador)&&/Escalera 20 Full 30 Póker 40 Generala 50 Generala servida 100/.test(r.anotador)&&r.dados===5&&r.apagados===5&&r.botones==="tirar"&&/sin tirar/.test(r.tiro)&&r.entra,r);
   chequear("y explica cómo se juega",await renglon(pg)==="Tres tiradas. Después de cada una, tocá los dados que querés guardar.",await renglon(pg));
   await pg.screenshot({path:S+"h-generala.jpg"});
   const arribaPano=await pg.evaluate(()=>document.querySelector(".t3x-gen-pano").getBoundingClientRect().top);
@@ -204,7 +204,7 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   r=await mesa();
   chequear("tocando un dado lo guarda (y queda anotado cuáles guardó)",r.aparte==="11100"&&JSON.stringify(r.g.aparte)==="[1,1,1,0,0]",r);
   await pg.screenshot({path:S+"h-generala-guardo.jpg"});
-  await guardar(pg);await abrirVentana(pg,21);
+  await guardar(pg);await abrirVentana(pg,12);
   r=await mesa();
   chequear("si cierra a mitad de la mano, al volver están los dados, los guardados y la tirada por la que iba",r.caras==="22256"&&r.aparte==="11100"&&/tirada 1 de 3/.test(r.tiro)&&r.botones==="tirar",r);
   for(const i of [3,4]){await pg.click('.t3x-gen-dado[data-i="'+i+'"]');await pg.waitForTimeout(80);}
@@ -220,13 +220,13 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   await pg.waitForSelector(".t3-adviento-velo .t3x-gen-fin",{timeout:8000});await pg.waitForTimeout(400);
   r=await mesa();
   const fuegosGen=await pg.evaluate(()=>!!document.querySelector(".t3-adviento-velo canvas.t3x-fuegos")||T3.util.reducido());
-  chequear("al plantarse cobra la generala (50, no era servida), la anota en rojo y hay fuegos artificiales",r.g.f==="2026-12-21"&&r.g.juego==="generala"&&r.g.puntos===50&&r.mp===50&&/Generala/.test(r.anotado)&&!/servida/.test(r.anotado)&&/mano cerrada/.test(r.tiro)&&r.botones===""&&fuegosGen,r);
+  chequear("al plantarse cobra la generala (50, no era servida), la anota en rojo y hay fuegos artificiales",r.g.f==="2026-12-12"&&r.g.juego==="generala"&&r.g.puntos===50&&r.mp===50&&/Generala/.test(r.anotado)&&!/servida/.test(r.anotado)&&/mano cerrada/.test(r.tiro)&&r.botones===""&&fuegosGen,r);
   chequear("y lo festeja",await renglon(pg)==="¡Generala! Cinco iguales.",await renglon(pg));
   await pg.screenshot({path:S+"h-generala-fin.jpg"});
   await guardar(pg);
-  r=await pg.evaluate(()=>{const m=document.querySelector('.t3-adviento-v[data-n="21"] .t3x-mini-gen');return m?m.innerText.replace(/\s+/g," ").trim():"";});
-  chequear("en el calendario, la ventanita 21 muestra lo que ganó",/\+50/.test(r),r);
-  await abrirVentana(pg,21);
+  r=await pg.evaluate(()=>{const m=document.querySelector('.t3-adviento-v[data-n="12"] .t3x-mini-gen');return m?m.innerText.replace(/\s+/g," ").trim():"";});
+  chequear("en el calendario, la ventanita 12 muestra lo que ganó",/\+50/.test(r),r);
+  await abrirVentana(pg,12);
   r=await mesa();
   chequear("al volver a entrar la mano sigue cerrada: no se tira más ni se cobra de nuevo",r.botones===""&&r.mp===50&&r.caras==="22222"&&await renglon(pg)==="¡Generala! Cinco iguales.",{r:r,pie:await renglon(pg)});
   await guardar(pg);
@@ -234,8 +234,8 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   await ctx.close();
 
   console.log("LA GENERALA · servida, sin nada, y la mano que quedó a medio cerrar");
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-21",{semilla:semilla("2026-12-21",rango(1,20))}));
-  await alAdviento(pg);await abrirVentana(pg,21);
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-12",{semilla:semilla("2026-12-12",rango(1,11))}));
+  await alAdviento(pg);await abrirVentana(pg,12);
   await tirar([4,4,4,4,4]);
   r=await mesa();
   chequear("cinco iguales de la primera tirada: la marca como servida",/servida/i.test(r.tiene)&&r.botones==="tirar,plantar"&&await renglon(pg)==="Tenés generala servida. Te plantás o arriesgás: quedan 2.",{r:r,pie:await renglon(pg)});
@@ -243,25 +243,25 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   r=await mesa();
   chequear("la generala servida paga 100",r.g.juego==="servida"&&r.g.puntos===100&&r.mp===100&&await renglon(pg)==="¡Generala servida! De una. No lo puedo creer.",{r:r,pie:await renglon(pg)});
   await ctx.close();
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-21",{semilla:semilla("2026-12-21",rango(1,20))}));
-  await alAdviento(pg);await abrirVentana(pg,21);
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-12",{semilla:semilla("2026-12-12",rango(1,11))}));
+  await alAdviento(pg);await abrirVentana(pg,12);
   await tirar([1,2,3,4,6]);await tirar([1,1,2,3,5]);
   r=await mesa();
   chequear("antes de la última avisa que queda una",r.g.tiradas===2&&await renglon(pg)==="Tocá los que guardás y tirá de nuevo. Queda una.",{r:r,pie:await renglon(pg)});
   await suerte(pg,[2,3,3,5,6].map(dado));await pg.click('[data-gen="tirar"]');
   await pg.waitForSelector(".t3-adviento-velo .t3x-gen-fin",{timeout:8000});await pg.waitForTimeout(300);
   r=await mesa();
-  chequear("a la tercera tirada la mano se cierra sola; sin juego no hay puntos",r.g.f==="2026-12-21"&&r.g.juego===""&&r.g.puntos===0&&r.mp===0&&r.botones===""&&await renglon(pg)==="Nada. Pasa en las mejores familias.",{r:r,pie:await renglon(pg)});
+  chequear("a la tercera tirada la mano se cierra sola; sin juego no hay puntos",r.g.f==="2026-12-12"&&r.g.juego===""&&r.g.puntos===0&&r.mp===0&&r.botones===""&&await renglon(pg)==="Nada. Pasa en las mejores familias.",{r:r,pie:await renglon(pg)});
   await guardar(pg);
-  r=await pg.evaluate(()=>{const m=document.querySelector('.t3-adviento-v[data-n="21"] .t3x-mini-gen b');return m?m.textContent:"";});
+  r=await pg.evaluate(()=>{const m=document.querySelector('.t3-adviento-v[data-n="12"] .t3x-mini-gen b');return m?m.textContent:"";});
   chequear("y el calendario muestra el cero",r==="0",r);
   await ctx.close();
   /* cerró la ventanita mientras rodaba la tercera tirada: los dados quedaron anotados, pero la mano sin cerrar */
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-21",{semilla:semilla("2026-12-21",rango(1,20),{"pv-t3-generala":'{"dados":[1,1,1,2,2],"aparte":[1,1,1,0,0],"tiradas":3}'})}));
-  await alAdviento(pg);await abrirVentana(pg,21);
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-12",{semilla:semilla("2026-12-12",rango(1,11),{"pv-t3-generala":'{"dados":[1,1,1,2,2],"aparte":[1,1,1,0,0],"tiradas":3}'})}));
+  await alAdviento(pg);await abrirVentana(pg,12);
   r=await mesa();
-  chequear("una mano que quedó tirada pero sin cerrar se cierra al entrar, y cobra lo que había (full: 30)",r.g.f==="2026-12-21"&&r.g.juego==="full"&&r.mp===30&&r.botones===""&&/Full/.test(r.anotado)&&await renglon(pg)==="Full. Anotado.",{r:r,pie:await renglon(pg)});
-  await guardar(pg);await abrirVentana(pg,21);
+  chequear("una mano que quedó tirada pero sin cerrar se cierra al entrar, y cobra lo que había (full: 30)",r.g.f==="2026-12-12"&&r.g.juego==="full"&&r.mp===30&&r.botones===""&&/Full/.test(r.anotado)&&await renglon(pg)==="Full. Anotado.",{r:r,pie:await renglon(pg)});
+  await guardar(pg);await abrirVentana(pg,12);
   chequear("y no la cobra otra vez",await puntos(pg)===30);
   await guardar(pg);
   chequear("sin errores de JavaScript",errores.length===0,errores);

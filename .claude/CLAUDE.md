@@ -109,9 +109,9 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   por ventanita con su comentario), y se puede pisar una sola desde `CONFIG.t3.adviento`. Hoy:
   1 Ponyta con el gorro · 2 vale (mimitos) · 3 mapa · 4 el papelito · 5 la ruleta · 6 un casco para Ponyta ·
   7 el Lego que se arma · 8 elegir la cita · 9 Ponyta con bufanda · 10 mapa · 11 penales · 12 la Generala · 13 el cupón ·
-  14 vale (masajitos) · 15 mapa · 16 la carta de cumple · 17 un sobre de MafiaTCG · 18 guantes para Ponyta ·
+  14 dos vales (dormir 15 mins más / 40 mins de siesta) · 15 mapa · 16 la carta de cumple · 17 un sobre de MafiaTCG · 18 guantes para Ponyta ·
   19 Ponyta reno · 20 la otra cita · 21 mapa · 22 vale (cafecito en Kuta) · 23 la frase en alemán · 24 el cofre.
-- Los tipos "ponyta" y "vale" los dibuja el módulo del adviento. Todo lo demás, `T3.ventanitas` (EXTRAS, cuatro bloques
+- Los tipos "ponyta" y "vale" los dibuja el módulo del adviento. Todo lo demás, `T3.ventanitas` (EXTRAS, varios bloques
   seguidos: la base —mapa, cofre, cupón, papelito—, "las que se juegan", "las que le dejan algo a Ponyta o a la carpeta"
   y "las que terminan en la vida real"). Cada tipo se anota con `registrar(tipo,{mini,objeto,pie,montar,adentro})` y el
   módulo del adviento pregunta (`es`, `mini`, `objeto`, `pie`, `montar`, `adentro`). Lo común está en
@@ -184,6 +184,11 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   ¿por qué separado se escribe todo junto?". Si elige una de esas, la app contesta "Nein. Probá con otra." y nada más:
   no se le suman chistes propios. **No se muestra ninguna carta**: el regalito es sorpresa.
 - **Los vales** (2, 14 y 22): llevan una firma abajo (la de la app, "Yo") y el sello de goma en esa esquina.
+  **El 14 trae dos** (13/12/2026, Mati: "Vale por dormir 15 mins más" y "Vale por 40 mins de siesta (o sea 2 vales)"; antes
+  era el de masajitos): `{tipo:"vales",lista:[{que},{que}]}`, `88-ventanitas-vales`. Son el mismo cartón (el módulo del
+  adviento lo presta: `T3.adviento.vale(it,n,f,{c,num,giro})`), numerados 0014-A y 0014-B, **sin letra chica** (no dictó
+  ninguna: no se inventa) y se canjean por separado, cada uno con su talón. Guarda en `pv-t3-vales-par`
+  (`{"14":{"0":fecha,"1":fecha}}`): `pv-t3-adviento-canjes` es uno por día y no alcanzaba.
 - **El 1 de enero se va todo lo de Navidad** (lo pidió Mati: "lo de Reyes no, el 1 desaparece todo"): la pestaña del
   adviento, el gorro (`GORRO_HASTA`) y el arbolito. Lo ya ganado no se pierde: cada hoja de diciembre conserva su
   ventanita (se puede abrir, jugar o canjear desde ahí), el casco y los guantes quedan en el ropero y el cupón sigue

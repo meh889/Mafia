@@ -8,7 +8,7 @@ const {servir,abrir,chequear,resumen,motor}=require("./comun.cjs");
 const S=(process.env.SALIDA||require("os").tmpdir())+"/";
 const TEXTO_DEL_4="estoy escondido, Pero si LAs pistas CuestionAs capaz algo encontRas";
 const PAPEL_DEL_COFRE="El tesoro son los recuerdos que hicimos en este viaje... Ok no, decime la contraseña y arranca.";
-const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita","ponyta","mapa","penales","generala","cupon","vale","mapa","carta","sobre","regalo","ponyta","cita","mapa","vale","aleman","cofre"];
+const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita","ponyta","mapa","penales","generala","cupon","vales","mapa","carta","sobre","regalo","ponyta","cita","mapa","vale","aleman","cofre"];
 (async()=>{
   const srv=await servir(),base="http://127.0.0.1:"+srv.address().port,b=await motor().launch();
   const dia=n=>"2026-12-"+String(n).padStart(2,"0");
@@ -38,8 +38,9 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   chequear("los cuatro pedazos del mapa salen el 3, el 10, el 15 y el 21, en orden (el 10/12/2026 Mati cambió de lugar el del 12 con la Generala del 21)",[3,10,15,21].every((n,i)=>r.l[n-1].tipo==="mapa"&&r.l[n-1].orden===i+1)&&r.l[11].tipo==="generala",tipos);
   chequear("el 13 da el cupón, del 30% (Mati lo bajó del 50)",r.l[12].tipo==="cupon"&&r.l[12].pct===30,r.l[12]);
   chequear("el 4 es el papelito, con el texto de Mati letra por letra y las letras recortadas",r.l[3].tipo==="papelito"&&r.l[3].texto===TEXTO_DEL_4&&r.l[3].estilo==="recortes",r.l[3]);
-  chequear("los tres vales: mimitos (2), masajitos (14) y el cafecito en Kuta (22), con la letra que dictó él",
-    r.l[1].que==="mimitos"&&/^masajitos: quince minutos de reloj$/.test(r.l[13].que)&&r.l[21].que==="cafecito en Kuta"&&r.l[21].letra==="Con algo dulce (o salado), obvio. Invito yo."&&![1,13,21].some(i=>r.l[i].especial),[r.l[1],r.l[13],r.l[21]]);
+  chequear("los vales: mimitos (2) y el cafecito en Kuta (22), con la letra que dictó él; y el 14, los dos que pidió Mati el 13/12, sin letra chica",
+    r.l[1].que==="mimitos"&&r.l[21].que==="cafecito en Kuta"&&r.l[21].letra==="Con algo dulce (o salado), obvio. Invito yo."&&![1,21].some(i=>r.l[i].especial)&&
+    JSON.stringify(r.l[13].lista)==='[{"que":"dormir 15 mins más"},{"que":"40 mins de siesta"}]',[r.l[1],r.l[13],r.l[21]]);
   chequear("la ruleta del 5 con los números de Mati: 8 (80%), 102 (19%) y 3.113 (1%)",JSON.stringify(r.l[4].porciones.map(p=>[p.n,p.pct]))==="[[8,80],[102,19],[3113,1]]",r.l[4]);
   chequear("la carta del 16 dice lo que dictó él",r.l[15].texto==="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gustando Mafiapp, lo armé con mucho cariño.",r.l[15]);
   chequear("las citas del 8 son las cuatro de Mati, tal cual, y la del 20 es para el sábado 26",
@@ -174,7 +175,35 @@ const TIPOS=["ponyta","vale","mapa","papelito","ruleta","regalo","armar","cita",
   console.log("LOS VALES");
   ({ctx,pg,errores}=await abrir(b,base,"2026-12-22",{semilla:semilla("2026-12-22",rango(1,21))}));
   await alAdviento(pg);
-  for(const [n,que] of [[2,"mimitos"],[14,"masajitos: quince minutos de reloj"],[22,"cafecito en Kuta"]]){
+  /* el 14 trae dos vales (13/12/2026): cada uno con su número y su talón, y se canjean por separado */
+  await abrirVentana(pg,14);
+  const dosVales=()=>pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo"),a=v.querySelector(".t3x-vale-avisar");
+    return {vales:[].map.call(v.querySelectorAll(".t3x-vp-uno"),u=>({que:u.querySelector(".t3-adviento-vale-que").textContent,nro:u.querySelector(".t3-adviento-vale-cab").textContent,letra:u.querySelector(".t3-adviento-vale-letra").textContent,
+        firma:(u.querySelector(".t3-adviento-vale-firma")||{}).textContent||"",sello:!!u.querySelector(".t3-adviento-vale-sello svg"),talon:!!u.querySelector(".t3-adviento-vale-talon"),canjeado:(u.querySelector(".t3-adviento-canjeado")||{}).textContent||""})),
+      pie:v.querySelector(".t3-adviento-pista").textContent.replace(/\s+/g," "),guardado:T3.leer("vales-par",null),deAUno:T3.leer("adviento-canjes",{}),wa:a?decodeURIComponent(a.href):"",
+      entra:v.querySelector(".t3-adviento-guardar").getBoundingClientRect().bottom<=innerHeight+1&&v.querySelector(".t3x-vp").getBoundingClientRect().top>=0,
+      mini:(document.querySelector('.t3-adviento-v[data-n="14"] .t3-adviento-mini')||{}).innerText};});
+  const apretar=async i=>{const c=await pg.locator('.t3x-vp-uno[data-i="'+i+'"] .t3-adviento-vale-talon').boundingBox();
+    await pg.mouse.move(c.x+c.width/2,c.y+c.height/2);await pg.mouse.down();await pg.waitForTimeout(950);await pg.mouse.up();await pg.waitForTimeout(1400);};
+  r=await dosVales();
+  chequear("el 14 trae dos vales, con lo que dictó Mati: «dormir 15 mins más» y «40 mins de siesta»",r.vales.length===2&&r.vales[0].que==="dormir 15 mins más"&&r.vales[1].que==="40 mins de siesta",r);
+  chequear("  cada uno con su número, su firma, su sello y su talón, y sin letra chica agregada",/0014-A/.test(r.vales[0].nro)&&/0014-B/.test(r.vales[1].nro)&&r.vales.every(v=>/Yo/.test(v.firma)&&v.sello&&v.talon&&v.letra===""),r.vales);
+  chequear("  entran los dos en la pantalla y el renglón dice cómo se usan",r.entra&&r.pie==="Son dos. Para usar uno, mantené apretado su talón.",r);
+  await pg.screenshot({path:S+"g-vales-dos.jpg"});
+  await apretar(1);
+  r=await dosVales();
+  chequear("  se canjea uno solo (el de la siesta): queda sellado y anotado, el otro sigue entero, y ofrece avisarle a Mati",r.guardado&&r.guardado[14]&&r.guardado[14][1]==="2026-12-22"&&!r.guardado[14][0]&&
+    /CANJEADO/.test(r.vales[1].canjeado)&&!r.vales[1].talon&&r.vales[0].talon&&!r.vales[0].canjeado&&r.pie==="Canjeado. Te queda el otro."&&/Canjeo mi vale Nº 0014-B del adviento: 40 mins de siesta\./.test(r.wa)&&!r.deAUno["2026-12-14"],r);
+  await pg.screenshot({path:S+"g-vales-uno-canjeado.jpg"});
+  await guardar(pg);
+  await abrirVentana(pg,14);
+  r=await dosVales();
+  chequear("  al volver a entrar, el canjeado sigue canjeado y el otro se puede usar",/CANJEADO/.test(r.vales[1].canjeado)&&!r.vales[1].talon&&r.vales[0].talon,r.vales);
+  await apretar(0);
+  r=await dosVales();
+  chequear("  con los dos usados lo dice, y la ventanita del calendario queda marcada",r.guardado[14][0]==="2026-12-22"&&r.vales.every(v=>/CANJEADO/.test(v.canjeado)&&!v.talon)&&r.pie==="Canjeado. Ya usaste los dos."&&/0014-A del adviento: dormir 15 mins más\./.test(r.wa)&&/USADOS/.test(r.mini||""),r);
+  await guardar(pg);
+  for(const [n,que] of [[2,"mimitos"],[22,"cafecito en Kuta"]]){
     await abrirVentana(pg,n);
     r=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo"),c=v.querySelector(".t3-adviento-vale-cuerpo"),q=s=>c.querySelector(".t3-adviento-vale-"+s),caja=e=>e.getBoundingClientRect();
       /* ¿el sello pisa lo escrito? Se mira renglón por renglón (lo que ocupa la tinta, no la caja entera del párrafo) */

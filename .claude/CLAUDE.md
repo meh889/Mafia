@@ -173,7 +173,10 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   en qué lo usó, en `pv-t3-cupon-usado`. No vence: sigue en la tienda después de diciembre.
 - **La carta del 16** (`tipo:"carta"`): un sobre con una carta de Mati (texto literal). Al abrirla hay fuegos
   artificiales y, desde que abre la ventanita, la solapa de Ponyta se llena de globos **por todo ese día** (si la abre
-  más tarde, el día en que la abre). Guarda en `pv-t3-carta-cumple` (`puerta`, `f`).
+  más tarde, el día en que la abre). Guarda en `pv-t3-carta-cumple` (`puerta`, `f`, `posdata`). **La posdata** (15/12/2026,
+  Mati: "cuando cierre su carta que salga un mensaje extra"): al cerrar la ventanita con la carta ya abierta aparece un
+  papelito aparte con "Creo que Papá Noel pasó antes de tiempo" (`posdata` en la ventanita; texto de él). Sale una sola
+  vez: se anota cuando lo toca. Con el sobre sin abrir no sale.
 - **El sobre del 17** (`tipo:"sobre"`): un sobre de MafiaTCG de una sola carta, que sí o sí es una que no tiene
   (`T3.tcg.darNola("adviento")`; se abre en la pestaña del TCG, en rojo). Con la carpeta completa son 250 MafiaPoints.
 - **La frase en alemán del 23** (`tipo:"aleman"`): ella colecciona cartas de Ponyta en todos los idiomas y él tiene varias

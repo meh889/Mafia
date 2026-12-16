@@ -177,6 +177,14 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   r=await pg.evaluate(()=>({n:document.querySelectorAll(".t3-adviento-velo canvas.t3x-fuegos").length,viejo:!!document.querySelector('.t3-adviento-velo canvas.t3x-fuegos[data-viejo]'),quieto:T3.util.reducido()}));
   chequear("tocando el corazón de la carta hay más fuegos (de a una tanda: no se apilan)",r.quieto||(r.n===1&&!r.viejo),r);
   await pg.click('[data-carta="ver"]');await pg.waitForSelector(".t3-ponyta-pag",{timeout:10000});await pg.waitForTimeout(1800);
+  /* la posdata (15/12/2026): al cerrar la carta sale un papelito con lo que dictó Mati; se toca y no vuelve */
+  r=await pg.evaluate(()=>{const p=document.querySelector(".t3x-posdata"),q=p&&p.querySelector(".t3x-posdata-papel").getBoundingClientRect();
+    return {texto:p?p.querySelector("span").textContent:null,entra:!!q&&q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight,c:T3.leer("carta-cumple",null),cfg:T3.adviento.contenido(16).posdata};});
+  chequear("al cerrar la carta aparece la posdata de Mati: «Creo que Papá Noel pasó antes de tiempo»",r.texto==="Creo que Papá Noel pasó antes de tiempo"&&r.cfg===r.texto&&r.entra&&!r.c.posdata,r);
+  await pg.screenshot({path:S+"i-posdata.jpg"});
+  await pg.click(".t3x-posdata-papel");await pg.waitForTimeout(500);
+  r=await pg.evaluate(()=>({sigue:!!document.querySelector(".t3x-posdata"),c:T3.leer("carta-cumple",null)}));
+  chequear("  se toca y se va, y queda anotado que la vio",!r.sigue&&r.c.posdata==="2026-12-16",r);
   r=await pg.evaluate(()=>{const f=document.querySelector(".t3-ponyta-escena canvas.t3x-globos-fondo"),a=document.querySelector(".t3-ponyta-pag canvas.t3x-globos-arriba");
     let pintado=0;if(f){try{const d=f.getContext("2d").getImageData(0,0,f.width,Math.round(f.height*.4)).data;for(let i=3;i<d.length;i+=4*97)if(d[i]>40)pintado++;}catch(e){pintado=-1;}}
     return {velo:!!document.querySelector(".t3-adviento-velo"),fondo:!!f,arriba:!!a,pintado:pintado,ancho:f?f.width:0,pony:!!document.querySelector(".t3-ponyta-postura"),stat:T3.stats()["globos-cumple"]||0};});
@@ -189,6 +197,8 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   r=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo");return {texto:(v.querySelector(".t3x-carta-texto")||{}).textContent||"",sobre:!!v.querySelector('[data-carta="abrir"]:not([hidden])'),hoja:getComputedStyle(v.querySelector(".t3x-carta-hoja")).display}});
   chequear("si vuelve a entrar, la carta ya está abierta",r.texto===CARTA&&!r.sobre&&r.hoja!=="none",r);
   await guardar(pg);
+  await pg.waitForTimeout(700);
+  chequear("y al cerrarla de nuevo la posdata no vuelve a salir",await pg.evaluate(()=>!document.querySelector(".t3x-posdata")));
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
   /* al otro día: sin globos */

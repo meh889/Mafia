@@ -4211,10 +4211,12 @@ button.t3x-ticket{width:100%;margin:0;padding:0;border:0;border-radius:0;font:in
 .t3x-posdata{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(14,9,6,.72);animation:t3x-posdata-fondo .3s ease-out}
 .t3x-posdata-papel{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;width:290px;max-width:100%;padding:34px 24px 18px;border:0;border-radius:2px;cursor:pointer;
   background:var(--t3-adviento-ruido,none),#FBF5E7;color:#2B2118;transform:rotate(var(--g,0deg));box-shadow:2px 2px 0 rgba(20,14,10,.3),0 22px 34px rgba(0,0,0,.5);animation:t3x-posdata-cae .46s cubic-bezier(.2,1.25,.4,1)}
-.t3x-posdata-papel i{position:absolute;left:50%;top:-11px;width:92px;height:24px;margin-left:-46px;background:rgba(217,84,66,.78);transform:rotate(-3deg)}
+.t3x-posdata-papel>i{position:absolute;left:50%;top:-11px;width:92px;height:24px;margin-left:-46px;background:rgba(217,84,66,.78);transform:rotate(-3deg)}
 .t3x-posdata-papel span{font:700 31px/1.08 var(--t3-mano,cursive);text-align:center;text-wrap:balance}
 .t3x-posdata-papel small{font:500 9px/1 var(--t3-mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#8F8577}
 .t3x-posdata-chau{opacity:0;transition:opacity .24s}
+/* la carta de antes de la sorpresa ({previa}): el mismo papelito, con la fichita de MafiaPoints */
+.t3x-previa .t3x-previa-ficha{margin-top:-4px}
 @keyframes t3x-posdata-fondo{0%{opacity:0}100%{opacity:1}}
 @keyframes t3x-posdata-cae{0%{transform:translateY(-40px) rotate(calc(var(--g,0deg) - 8deg)) scale(.86);opacity:0}100%{transform:rotate(var(--g,0deg));opacity:1}}
 @media (prefers-reduced-motion:reduce){.t3x-posdata,.t3x-posdata-papel{animation:none}}
@@ -11399,8 +11401,9 @@ var INK="#0d131a";var CONTENIDO_ADVIENTO=[
       {tipo:"carta",texto:"Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gustando Mafiapp, lo armé con mucho cariño.",
        /* la posdata: sale en un papelito aparte cuando cierra la carta (15/12/2026; el texto es de Mati) */
        posdata:"Creo que Papá Noel pasó antes de tiempo"},
-/*17 · un sobre de MafiaTCG con una sola carta, que sí o sí es una que no tiene */
-      {tipo:"sobre"},
+/*17 · un sobre de MafiaTCG con una sola carta, que sí o sí es una que no tiene. Antes aparece una carta de Mati con
+       110 MafiaPoints (16/12/2026; el texto es de él) */
+      {tipo:"sobre",previa:{texto:"Vale por lo prometido",puntos:110}},
 /*18 · el 18 va a ver boxeo: unos guantes para Ponyta, colgados del cuello. Quedan en su ropero. */
       {tipo:"regalo",prenda:"guantes"},
 /*19*/{tipo:"ponyta",traje:"reno",texto:"Se ofreció para tirar del trineo. Papá Noel le dijo que no, por el tema de los incendios."},
@@ -19771,8 +19774,36 @@ function pie(it,n,f){
   return "";
 }
 /* lo que se puede tocar */
+/* una carta ANTES de la sorpresa (16/12/2026, Mati, para el 17: "antes de abrir la ventanita que aparezca una carta que
+   diga Vale por lo prometido y le das 110"). Cualquier ventanita puede traer {previa:{texto,puntos}}: la primera vez que
+   se abre, arriba de todo aparece un papelito con ese texto (es de él, literal) y los MafiaPoints, que se suman en ese
+   momento, una sola vez ("previa": {"17":fecha}). Se toca y queda la sorpresa de siempre. */
+function previa(it,n,limpiezas){
+  var d=it&&it.previa,texto=d&&String(d.texto||"").trim(),g=leer("previa");
+  if(!texto||g[n])return;
+  var puntos=Math.max(0,Math.round(+d.puntos||0));
+  g[n]=T3.hoy;T3.guardar("previa",g);
+  if(puntos)premiar(puntos);
+  try{T3.stat("previa");}catch(e){}
+  var v=document.createElement("div");
+  v.className="t3x-posdata t3x-previa";v.setAttribute("role","dialog");v.setAttribute("aria-label",texto);
+  v.innerHTML='<button type="button" class="t3x-posdata-papel" style="--g:'+X.giro("previa"+n,2.4)+'deg"><i aria-hidden="true"></i><span>'+esc(texto)+'</span>'+
+    (puntos?fichaHTML(puntos,"t3x-previa-ficha"):"")+'<small>tocá para seguir</small></button>';
+  var listo=false;
+  function chau(ya){
+    if(listo)return;listo=true;
+    v.classList.add("t3x-posdata-chau");
+    setTimeout(function(){if(v.parentNode)v.parentNode.removeChild(v);},ya||reducido()?0:260);
+  }
+  v.addEventListener("click",function(){chau();});
+  document.body.appendChild(v);
+  T3.sonido("papel",.8);if(puntos)setTimeout(function(){if(!listo)T3.sonido("exito",.7);},380);
+  try{v.querySelector("button").focus({preventScroll:true});}catch(e){}
+  if(limpiezas)limpiezas.push(function(){chau(true);});
+}
 function montar(it,n,f,velo,limpiezas){
   var t=it.tipo,renglon=velo.querySelector(".t3-adviento-pista");
+  try{previa(it,n,limpiezas);}catch(e){}
   /* un tipo cuyo renglón de abajo va y viene entre uno y dos renglones puede pedir (dosRenglones) que se le guarde lugar para
      dos desde antes de clavar la sorpresa: así queda a la misma altura se abra en el momento que se abra */
   try{if(REG[t]&&REG[t].dosRenglones)velo.classList.add("t3x-pista-doble");}catch(e){}

@@ -223,13 +223,23 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   console.log("EL SOBRE DEL 17");
   ({ctx,pg,errores}=await abrir(b,base,"2026-12-17",{semilla:semilla("2026-12-17",rango(1,16),{"pv-t3-tcg2":tcg(lista.slice(0,12),40)})}));
   await alAdviento(pg);await abrirVentana(pg,17);
+  /* antes del sobre, la carta de Mati con 110 MafiaPoints (16/12/2026) */
+  r=await pg.evaluate(()=>{const p=document.querySelector(".t3x-previa"),q=p&&p.querySelector(".t3x-posdata-papel").getBoundingClientRect();
+    return {texto:p?p.querySelector(".t3x-posdata-papel>span").textContent:null,ficha:p?(p.querySelector(".t3x-ficha")||{innerText:""}).innerText.replace(/\s+/g," ").trim():"",
+      entra:!!q&&q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight,mp:T3.tcg.puntos(),g:T3.leer("previa",null),cfg:T3.adviento.contenido(17).previa};});
+  chequear("antes de la ventanita 17 aparece la carta de Mati: «Vale por lo prometido», con 110 MafiaPoints",r.texto==="Vale por lo prometido"&&/\+110/.test(r.ficha)&&r.entra&&r.cfg.puntos===110&&r.cfg.texto===r.texto,r);
+  chequear("  los 110 se suman en el momento y queda anotado",r.mp===150&&r.g&&r.g[17]==="2026-12-17",r);
+  await pg.screenshot({path:S+"i-previa.jpg"});
+  await pg.click(".t3x-previa");await pg.waitForTimeout(500);
+  chequear("  se toca y queda la ventanita de siempre",await pg.evaluate(()=>!document.querySelector(".t3x-previa")&&!!document.querySelector(".t3-adviento-velo .t3x-regsobre")));
   r=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo");return {sobre:!!v.querySelector(".t3x-regsobre .t3x-sobre-adv"),txt:(v.querySelector(".t3x-regsobre")||{innerText:""}).innerText.replace(/\s+/g," ").trim(),ir:!!v.querySelector('[data-sobre="ir"]'),
     s:T3.leer("sobre-adviento",null),e:T3.leer("tcg2"),punto:!!document.querySelector(".t3-cuaderno-pestana-tcg.t3-cuaderno-con-sobre")}});
   chequear("la ventanita 17 es un sobre de MafiaTCG, del adviento, de una sola carta",r.sobre&&/1 nola/i.test(r.txt)&&/del adviento/i.test(r.txt)&&r.ir,r);
-  chequear("al abrirla, el sobre queda esperando en la pestaña del TCG (una vez)",!!r.s&&r.s.dio==="sobre"&&r.s.f==="2026-12-17"&&r.e.nolas===1&&r.e.nolasAdv===1&&r.e.mp===40&&r.punto,r);
+  chequear("al abrirla, el sobre queda esperando en la pestaña del TCG (una vez)",!!r.s&&r.s.dio==="sobre"&&r.s.f==="2026-12-17"&&r.e.nolas===1&&r.e.nolasAdv===1&&r.e.mp===150&&r.punto,r);
   chequear("y promete una que no tiene",await renglon(pg)==="Trae una sola carta. Y es una que no tenés.",await renglon(pg));
   await pg.screenshot({path:S+"i-sobre.jpg"});
   await guardar(pg);await abrirVentana(pg,17);
+  chequear("al volver a entrar la carta de antes no vuelve a salir ni suma de nuevo",await pg.evaluate(()=>!document.querySelector(".t3x-previa")&&T3.tcg.puntos())===150);
   r=await pg.evaluate(()=>({e:T3.leer("tcg2"),ir:!!document.querySelector('.t3-adviento-velo [data-sobre="ir"]')}));
   chequear("si vuelve a entrar sin haberlo abierto no le da otro: sigue ofreciendo abrirlo",r.e.nolas===1&&r.e.nolasAdv===1&&r.ir,r.e);
   await pg.click('[data-sobre="ir"]');await pg.waitForSelector(".t3x-tcg-mesa-nola",{timeout:10000});await pg.waitForTimeout(1200);
@@ -256,7 +266,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
   /* con la carpeta completa no hay carta para darle: son 250 MafiaPoints */
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-17",{semilla:semilla("2026-12-17",rango(1,16),{"pv-t3-tcg2":tcg(lista,40)})}));
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-17",{semilla:semilla("2026-12-17",rango(1,16),{"pv-t3-tcg2":tcg(lista,40),"pv-t3-previa":'{"17":"2026-12-17"}'})}));
   await alAdviento(pg);await abrirVentana(pg,17);
   r=await pg.evaluate(()=>{const v=document.querySelector(".t3-adviento-velo");return {s:T3.leer("sobre-adviento",null),e:T3.leer("tcg2"),txt:(v.querySelector(".t3x-regsobre")||{innerText:""}).innerText.replace(/\s+/g," ").trim(),ir:!!v.querySelector('[data-sobre="ir"]'),ficha:!!v.querySelector(".t3x-ficha")}});
   chequear("con las 30 cartas ya en la carpeta, el sobre se cambia por 250 MafiaPoints",!!r.s&&r.s.dio==="puntos"&&r.e.mp===290&&!r.e.nolas&&!r.ir&&r.ficha&&/\+250/.test(r.txt)&&/Ya tenés todas las cartas/.test(r.txt)&&await renglon(pg)==="Carpeta completa. No me queda nada para darte.",{r:r,pie:await renglon(pg)});
@@ -265,7 +275,7 @@ const CARTA="Hola Hermosa, feliz cumpleaños, te amo!!! Espero que te esté gust
   await guardar(pg);
   await ctx.close();
   /* y sin haber entrado nunca al TCG, también anda */
-  ({ctx,pg,errores}=await abrir(b,base,"2026-12-17",{semilla:semilla("2026-12-17",rango(1,16))}));
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-17",{semilla:semilla("2026-12-17",rango(1,16),{"pv-t3-previa":'{"17":"2026-12-17"}'})}));
   await alAdviento(pg);await abrirVentana(pg,17);
   r=await pg.evaluate(()=>({s:T3.leer("sobre-adviento",null),e:T3.leer("tcg2",null)}));
   chequear("si nunca abrió el TCG, el sobre igual queda esperándola ahí",!!r.s&&r.s.dio==="sobre"&&!!r.e&&r.e.nolas>=1&&r.e.nolasAdv===1,r);

@@ -179,6 +179,10 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   vez: se anota cuando lo toca. Con el sobre sin abrir no sale.
 - **El sobre del 17** (`tipo:"sobre"`): un sobre de MafiaTCG de una sola carta, que sí o sí es una que no tiene
   (`T3.tcg.darNola("adviento")`; se abre en la pestaña del TCG, en rojo). Con la carpeta completa son 250 MafiaPoints.
+  **Antes aparece una carta** (16/12/2026, Mati: "antes de abrir la ventanita que aparezca una carta que diga Vale por lo
+  prometido y le das 110"): `previa:{texto,puntos}` en la ventanita (sirve en cualquiera; `previa()` en `T3.ventanitas`).
+  La primera vez que la abre sale un papelito arriba de todo con ese texto y +110 MafiaPoints, que se suman ahí mismo,
+  una sola vez (`pv-t3-previa`: `{"17":fecha}`); se toca y queda el sobre.
 - **La frase en alemán del 23** (`tipo:"aleman"`): ella colecciona cartas de Ponyta en todos los idiomas y él tiene varias
   en alemán. Un corazón de Lebkuchen trae la frase que pidió Mati ("¿Por casualidad tenés un regalito para hoy?"); elige
   la traducción entre tres y después se la tiene que decir a él: aparece cómo se lee y un botón para escucharla (la voz

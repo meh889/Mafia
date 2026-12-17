@@ -760,7 +760,7 @@ const CONFIG = {
     "2026-12-30": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "tinta": "azul", "actividadApagada": {"tipo": "audio", "archivo": "loro12.m4a", "texto": "Escuchá esto antes de que termine el año."}},
     /* 31 · jueves — EVENTO WRAPPED. Mafia Wrapped 2026: su año en la app con sus datos reales (días que abrió, cuántas veces le dijiste te amo, su carta favorita…) y cuenta regresiva a las 00:00 con fuegos.
        Pista: la última carta del año. */
-    "2026-12-31": {"mensaje": "", "eventoApagado": "wrapped"},
+    "2026-12-31": {"mensaje": "", "cartel": {"titulo": "Elegí Enero", "dibujo": false, "elegir": {"clave": "enero", "mensaje": "🗓️ Para enero elijo: ", "opciones": [{"id": "dates", "titulo": "Mes de Dates", "texto": "Todas las semanas armo una date el viernes o sábado. Yo invito, pero es con Pulga Aventurera."}, {"id": "delivery", "titulo": "Mes de Delivery", "texto": "Con alguna sorpresa."}]}}, "eventoApagado": "wrapped"},
 
     /* ----------------------- ENERO ----------------------- */
     /* 1 · viernes — EVENTO TOMO2. Año nuevo, cuaderno nuevo: el Tomo 1 va al estante y estrena el Tomo 2 (tapa verde menta). Ponyta le quema la esquina.
@@ -2846,6 +2846,21 @@ body.mafios .fugaz,body.mafios .nube,body.mafios .flor{ display:none !important;
    (taller, cartel de vuelta, contestar, la tienda, MafiaTCG, la ropa de Ponyta, el modo Pou, avisos)
    ============================================================ */
 .t3x-dib{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- un cartel para elegir (el del 31/12/2026: el mes de enero) ---- */
+.t3x-elegir{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.t3x-elegir-op{display:flex;flex-direction:column;gap:3px;position:relative;width:100%;padding:10px 12px 11px;text-align:left;cursor:pointer;
+  background:rgba(255,255,255,.5);border:1.6px solid rgba(63,122,79,.5);border-radius:6px;color:var(--t3-tinta);font:inherit;-webkit-tap-highlight-color:transparent}
+.t3x-elegir-op strong{font:700 25px/1 var(--t3-mano);color:var(--t3-ok)}
+.t3x-elegir-op span{font:500 19px/1.08 var(--t3-mano)}
+.t3x-elegir-si{background:#E4F0E2;border-color:var(--t3-ok);box-shadow:0 0 0 2px var(--t3-ok)}
+.t3x-elegir-op em{position:absolute;right:8px;top:-9px;padding:3px 7px 2px;background:var(--t3-ok);color:#fff;border-radius:3px;font:700 9px/1 var(--t3-mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;transform:rotate(3deg)}
+.t3x-elegir-hecho .t3x-elegir-op{cursor:default}
+.t3x-elegir-hecho .t3x-elegir-op:not(.t3x-elegir-si){opacity:.45}
+.t3x-elegir-va{display:block;margin-top:2px;padding:11px 12px 10px;background:var(--t3-ok);color:#fff;border-radius:6px;text-align:center;text-decoration:none;font:700 14px/1 var(--t3-sans,system-ui);letter-spacing:.02em}
+.t3x-elegir-va i{font-style:normal;margin-left:6px}
+.t3x-elegir small{font:500 9px/1.3 var(--t3-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t3-gris,#8F8577);text-align:center}
+.t3x-elegir-otra{font:500 10px/1 var(--t3-mono);letter-spacing:.1em;color:var(--t3-ok);text-align:center}
 
 /* ---- cartel "de vuelta" (variante verde del de vacaciones) ---- */
 .t3x-cartel .t3-cuaderno-cartel-tabla{border-color:var(--t3-ok);outline-color:rgba(63,122,79,.45)}
@@ -14843,8 +14858,49 @@ X.cartel=function(f,c){
     /* titulo:"" y dibujo:false dejan el cartel con el texto solo (así va el del 25 al 30/12/2026) */
     '<div class="t3-cuaderno-cartel-tabla">'+(c.titulo===""?'':'<b>'+esc(c.titulo||"Abierto")+'</b>')+
     (c.dibujo===false?'':X.dib(X.DIB[c.dibujo]?c.dibujo:"valija","t3-cuaderno-cartel-dib t3x-cartel-dib"))+
-    (c.texto?'<p>'+esc(c.texto)+'</p>':'')+(lista?'<ul>'+lista+'</ul>':'')+'</div></div>';
+    (c.texto?'<p>'+esc(c.texto)+'</p>':'')+(lista?'<ul>'+lista+'</ul>':'')+(c.elegir?X.elegirHTML(c.elegir):'')+'</div></div>';
 };
+
+/* UN CARTEL PARA ELEGIR (17/12/2026, Mati, para el 31: "abre y elige entre Mes de Dates y Mes de Delivery"). Un cartel con
+   {elegir:{clave, mensaje, opciones:[{id,titulo,texto}]}} trae las opciones como botones: marca una, la confirma con
+   "Esta quiero" (que le manda el WhatsApp a Mati, como las citas del adviento) y queda elegida para siempre: se guarda en
+   "elegir-<clave>" ({id,f}) y el cartel pasa a mostrar cuál fue, con un link para avisarle de nuevo. Los textos de las
+   opciones son de él. Los toques se escuchan desde el documento, porque la hoja la arma (y la rearma) el cuaderno. */
+(function(){
+  var esc=X.esc,marcada={};
+  function guardada(e){var g=T3.leer("elegir-"+e.clave,null);return g&&g.id?g:null;}
+  function opciones(e){return (Array.isArray(e.opciones)?e.opciones:[]).filter(function(o){return o&&o.id&&o.titulo;});}
+  function mensaje(e,o){return (e.mensaje||"Elijo: ")+o.titulo+".";}
+  X.elegirHTML=function(e){
+    var g=guardada(e),m=g?g.id:marcada[e.clave],L=opciones(e),o=L.filter(function(x){return x.id===m;})[0];
+    return '<div class="t3x-elegir'+(g?" t3x-elegir-hecho":"")+'" data-elegir="'+esc(e.clave)+'" data-json="'+esc(JSON.stringify(e))+'">'+
+      L.map(function(x){
+        var es=x.id===m;
+        return '<button type="button" class="t3x-elegir-op'+(es?" t3x-elegir-si":"")+'" data-op="'+esc(x.id)+'" aria-pressed="'+(es?"true":"false")+'"'+(g?" disabled":"")+'>'+
+          '<strong>'+esc(x.titulo)+'</strong>'+(x.texto?'<span>'+esc(x.texto)+'</span>':'')+(g&&es?'<em>elegido</em>':'')+'</button>';
+      }).join("")+
+      (g&&o?'<a class="t3x-elegir-otra" href="'+esc(X.wa(mensaje(e,o)))+'" target="_blank" rel="noopener">avisarme de nuevo ↗</a>':
+       o?'<a class="t3x-elegir-va" data-elegir-va href="'+esc(X.wa(mensaje(e,o)))+'" target="_blank" rel="noopener">Esta quiero<i aria-hidden="true">↗</i></a><small>al confirmar me llega por WhatsApp, y no se cambia</small>':
+       '<small>tocá una</small>')+'</div>';
+  };
+  function repintar(caja,e){var d=document.createElement("div");d.innerHTML=X.elegirHTML(e);caja.parentNode.replaceChild(d.firstChild,caja);}
+  document.addEventListener("click",function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest("[data-op],[data-elegir-va]"):null,caja=t&&t.closest("[data-elegir]");
+    if(!caja)return;
+    var e;try{e=JSON.parse(caja.getAttribute("data-json"));}catch(x){return;}
+    if(guardada(e))return;
+    if(t.hasAttribute("data-op")){
+      marcada[e.clave]=t.getAttribute("data-op");T3.sonido("pop",.7);repintar(caja,e);
+    }else if(marcada[e.clave]){
+      /* el link ya abre WhatsApp: acá solo se anota */
+      T3.guardar("elegir-"+e.clave,{id:marcada[e.clave],f:T3.hoy});
+      try{T3.stat("elegir-"+e.clave);}catch(x){}
+      T3.sonido("exito",.8);
+      setTimeout(function(){if(caja.parentNode)repintar(caja,e);},60);
+    }
+  });
+  X._elegir={guardada:guardada};
+})();
 })();
 
 /* ------------------------------------------------------------

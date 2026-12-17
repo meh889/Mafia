@@ -267,6 +267,35 @@ const tocar=async(pg,sel)=>{await pg.evaluate(s=>document.querySelector(s).click
   chequear("sin errores de JavaScript",o.errores.length===0,o.errores);
   await o.ctx.close();
 
+  /* del 25 al 30, el cartel de despedida; el 31, elegir enero (17/12/2026) */
+  console.log("LOS CARTELES DEL 25 AL 31");
+  const cartelDe=async f=>{o=await abrir(b,base,f,{});pg=o.pg;await pg.waitForTimeout(1200);
+    const r=await pg.evaluate(()=>{const c=document.querySelector(".t3-cuaderno-cartel");return c?{texto:c.innerText.replace(/\s+/g," ").trim(),titulo:!!c.querySelector("b"),dib:!!c.querySelector("svg.t3x-cartel-dib")}:null;});
+    return r;};
+  let cr=[];
+  for(const d of [25,26,27,28,29,30]){cr.push(await cartelDe("2026-12-"+d));await o.ctx.close();}
+  chequear("del 25 al 30 la hoja lleva el cartel que dictó Mati, sin título ni dibujo",cr.every(r=>r&&r.texto==="Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"&&!r.titulo&&!r.dib),cr);
+  r=await cartelDe("2026-12-24");await o.ctx.close();
+  chequear("el 24 todavía no hay cartel",r===null,r);
+  r=await cartelDe("2026-12-31");
+  let el=await pg.evaluate(()=>({ops:[].map.call(document.querySelectorAll(".t3x-elegir-op"),b=>[b.querySelector("strong").textContent,(b.querySelector("span")||{}).textContent]),va:!!document.querySelector("[data-elegir-va]"),g:T3.leer("elegir-enero",null)}));
+  chequear("el 31 el cartel dice «Elegí Enero» y trae las dos opciones, con los textos de Mati",/^ELEGÍ ENERO/i.test(r.texto)&&JSON.stringify(el.ops)===JSON.stringify([["Mes de Dates","Todas las semanas armo una date el viernes o sábado. Yo invito, pero es con Pulga Aventurera."],["Mes de Delivery","Con alguna sorpresa."]])&&!el.va&&el.g===null,{r,el});
+  await pg.click('[data-op="delivery"]');await pg.waitForTimeout(300);
+  await pg.click('[data-op="dates"]');await pg.waitForTimeout(300);
+  el=await pg.evaluate(()=>{const a=document.querySelector("[data-elegir-va]");a.addEventListener("click",e=>e.preventDefault());
+    return {si:[].map.call(document.querySelectorAll(".t3x-elegir-si"),b=>b.getAttribute("data-op")),wa:decodeURIComponent(a.href),g:T3.leer("elegir-enero",null)};});
+  chequear("  marca una (se puede cambiar antes de confirmar) y el botón arma el WhatsApp con la elegida",el.si.join()==="dates"&&/Para enero elijo: Mes de Dates\.$/.test(el.wa)&&/wa\.me/.test(el.wa)&&el.g===null,el);
+  await pg.screenshot({path:S+"j-enero-1.jpg"});
+  await pg.click("[data-elegir-va]");await pg.waitForTimeout(500);
+  el=await pg.evaluate(()=>({g:T3.leer("elegir-enero",null),elegido:[].map.call(document.querySelectorAll(".t3x-elegir-op em"),e=>e.parentNode.getAttribute("data-op")),deshab:[].every.call(document.querySelectorAll(".t3x-elegir-op"),b=>b.disabled),otra:!!document.querySelector(".t3x-elegir-otra"),va:!!document.querySelector("[data-elegir-va]")}));
+  chequear("  al confirmar queda guardado y elegido, y ya no se cambia",el.g&&el.g.id==="dates"&&el.g.f==="2026-12-31"&&el.elegido.join()==="dates"&&el.deshab&&el.otra&&!el.va,el);
+  await pg.screenshot({path:S+"j-enero-2.jpg"});
+  await pg.reload();await pg.waitForFunction(()=>window.T3&&document.querySelector(".t3x-elegir"),null,{timeout:15000});await pg.waitForTimeout(800);
+  el=await pg.evaluate(()=>({elegido:[].map.call(document.querySelectorAll(".t3x-elegir-op em"),e=>e.parentNode.getAttribute("data-op")),g:T3.leer("elegir-enero",null)}));
+  chequear("  si vuelve a entrar, sigue elegido",el.elegido.join()==="dates"&&el.g.id==="dates",el);
+  chequear("sin errores de JavaScript",o.errores.length===0,o.errores);
+  await o.ctx.close();
+
   await b.close();srv.close();
   process.exit(resumen()?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

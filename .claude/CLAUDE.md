@@ -74,7 +74,12 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
 - **Las hojas de diciembre son las de las ventanitas**: `T3.fechas` cuenta como hoja a todo día con carta, evento, juego
   **o ventanita** (del 1 al 24). Del 25 al 31 la hoja existe solo ese día (está en blanco) y después no queda en el cuaderno.
   **Del 25 al 30 esa hoja lleva un cartel** (17/12/2026, Mati): "Espero que te haya gustado diciembre, volvé el 31 y elegí
-  Enero" (el cartel verde, sin título ni dibujo: `"cartel":{"titulo":"","dibujo":false,"texto":…}`). Lo del 31 lo dicta él.
+  Enero" (el cartel verde, sin título ni dibujo: `"cartel":{"titulo":"","dibujo":false,"texto":…}`). **El 31 el cartel es
+  para elegir enero** (Mati: "el 31 abre y elige entre Mes de Dates —todas las semanas armo una date el viernes o sábado,
+  yo invito pero es con pulga aventurera— y Mes de Delivery —con alguna sorpresa—"): `"cartel":{…,"elegir":{clave,mensaje,
+  opciones}}` (`X.elegirHTML`, al lado de `X.cartel`). Marca una, confirma con "Esta quiero" (le manda el WhatsApp a él,
+  como las citas) y no se cambia; se guarda en `pv-t3-elegir-enero` (`{id:"dates"|"delivery",f}`). Como esa hoja existe
+  solo el 31, si ese día no elige, la app no se lo vuelve a preguntar. Lo prueba `j`.
   Los papeles y tintas especiales de esos días siguen (el 12/12 es la única hoja de papel negro del cuaderno: ahí el dibujo
   a lápiz de Ponyta y el "la de hoy" de la ventanita van en claro, con dos reglas al final de los estilos de la quema).
 - **La quema** (`T3.quema`, EXTRAS; el video está en `videos/`): la primera vez que se abre el cuaderno desde `DIA` (1/12),

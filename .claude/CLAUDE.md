@@ -73,6 +73,8 @@ adviento, tcg y pony y tienda"; "sin trivia ni nada de juegos".
   `T3.tcg`). Y una hoja sin carta no se precinta aunque el día diga `sellado`.
 - **Las hojas de diciembre son las de las ventanitas**: `T3.fechas` cuenta como hoja a todo día con carta, evento, juego
   **o ventanita** (del 1 al 24). Del 25 al 31 la hoja existe solo ese día (está en blanco) y después no queda en el cuaderno.
+  **Del 25 al 30 esa hoja lleva un cartel** (17/12/2026, Mati): "Espero que te haya gustado diciembre, volvé el 31 y elegí
+  Enero" (el cartel verde, sin título ni dibujo: `"cartel":{"titulo":"","dibujo":false,"texto":…}`). Lo del 31 lo dicta él.
   Los papeles y tintas especiales de esos días siguen (el 12/12 es la única hoja de papel negro del cuaderno: ahí el dibujo
   a lápiz de Ponyta y el "la de hoy" de la ventanita van en claro, con dos reglas al final de los estilos de la quema).
 - **La quema** (`T3.quema`, EXTRAS; el video está en `videos/`): la primera vez que se abre el cuaderno desde `DIA` (1/12),
@@ -256,6 +258,11 @@ y con 10 cartas se juega un duelo contra "el programador". Todo está en los EXT
   perder** (sin bonos). El duelo se cuenta cuando arranca: rendirse o dejarlo por otro gasta uno igual; retomar uno
   guardado, no. Sin duelos, la carpeta dice "mañana hay más". Los puntos se gastan en la tienda
   (`T3.tcg.puntos()`, `T3.tcg.gastar(n)`).
+- **La conversión** (17/12/2026, Mati: "si consigue todas las cartas, hacemos sistema de conversión, carta común 20, full
+  art 50"; `CONVERSION` en `T3.tcg`): solo **con el álbum completo**. Cada carta que sale de un sobre se convierte ahí
+  mismo en MafiaPoints (20 la normal, 50 la full art: sale con el sello "+20"/"+50" y no se guarda como repetida), y las
+  repetidas que ya tenía guardadas se convierten todas juntas con el botón "convertir" de la pestaña (reemplaza al
+  "6 = un sobre": con el álbum completo `canjear` ya no da sobres). Antes de completarlo no cambia nada. Lo prueba `c2`.
 - `MafiaCarta` dibuja una carta (clases `mt-`), `MafiaDuelo` tiene las reglas, los efectos de los ataques y al
   rival (no toca la pantalla), `MafiaSonido` fabrica los efectos y la música con WebAudio y `MafiaArena` es la
   pantalla del duelo (clases `ar-`). Las clases de la pestaña son `mq-` y `t3x-`: `tq-` ya lo usa un juego viejo.

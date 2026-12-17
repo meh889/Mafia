@@ -96,7 +96,7 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
     for(let k=0;k<400;k++){
       const e={cartas:{},bonos:[],sobres:0,abiertos:0,sinNueva:0,sinFull:0};let dia=0,jugar=0,fin=0,sobres=0;
       while(!fin&&dia<600){dia++;let n=(dia===1?2:1)+(dia%7?1:0);
-        while(n-->0){e.sobres=1;P.tirar(e);sobres++;while(P.repes(e)>=6){P.canjear(e);P.tirar(e);sobres++;}
+        while(n-->0){e.sobres=1;P.tirar(e);sobres++;while(P.repes(e)>=6&&P.canjear(e)){P.tirar(e);sobres++;}   /* con el álbum completo ya no se canjean: se convierten */
           const t=P.tengo(e);if(!jugar&&t>=P.MINIMO)jugar=dia;if(t>=P.TOTAL){fin=dia;break;}}}
       res.push({jugar,fin,sobres});
     }
@@ -161,6 +161,54 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   await pg.reload();await pg.waitForTimeout(2500);
   r=await pg.evaluate(()=>{const e=T3.leer("tcg2");return {abiertos:e.abiertos,sobres:e.sobres,n:Object.keys(e.cartas).length};});
   chequear("todo queda guardado al recargar",r.abiertos===6&&r.sobres===1&&r.n>=10,r);
+  chequear("sin errores de JavaScript",errores.length===0,errores);
+  await ctx.close();
+
+  /* la conversión (17/12/2026): con el álbum completo, cada repetida vale MafiaPoints: 20 la común, 50 la full art */
+  console.log("LA CONVERSIÓN");
+  const fulls=ids.filter(c=>c.f==="full").map(c=>c.id);
+  const todas={};ids.forEach(c=>{todas[c.id]={n:1,f:"2026-12-05"};});
+  todas[normales[0]].n=3;todas[normales[1]].n=2;todas[fulls[0]].n=2;                 /* 3 comunes y 1 full art de más: 110 */
+  ({ctx,pg,errores}=await abrir(b,base,"2026-12-18",{semilla:{"pv-t3-set-escritas":'["2026-12-18"]',"pv-t3-set-abrio":'["2026-12-18"]',"pv-t3-vio-indice":"true",
+    "pv-t3-tcg2":JSON.stringify({inicio:"2026-12-01",entrega:"2026-12-18",sobres:1,bonos:[],abiertos:30,sinNueva:0,sinFull:0,motivo:"diario",cartas:todas,mp:40,completo:"2026-12-17",festejado:true})}}));
+  r=await pg.evaluate(()=>{
+    const P=T3.tcg._prueba,C=T3.tcg.CARTAS,out={tabla:P.CONVERSION};
+    /* sin el álbum completo no cambia nada: las repetidas se guardan y se canjean como siempre */
+    const z={cartas:{},bonos:[],sobres:1,abiertos:5,sinNueva:0,sinFull:0,mp:0};C.slice(0,12).forEach(c=>{z.cartas[c.id]={n:2,f:"x"};});
+    const t=P.tirar(z,()=>0.5);
+    out.incompleto={vale:t.some(x=>x.vale),mp:z.mp,valen:P.valenRepes(z),convertir:P.convertir(z),canje:P.canjear(z)};
+    /* con el álbum completo: lo que sale del sobre se convierte y no se guarda */
+    const y={cartas:{},bonos:[],sobres:1,abiertos:40,sinNueva:0,sinFull:9,mp:5,mpTotal:5};C.forEach(c=>{y.cartas[c.id]={n:1,f:"x"};});
+    const antes=JSON.stringify(y.cartas),ty=P.tirar(y,()=>0.5),porId={};C.forEach(c=>porId[c.id]=c);
+    out.completo={formatos:ty.map(x=>porId[x.id].formato),vale:ty.map(x=>x.vale),nuevas:ty.filter(x=>x.nueva).length,mp:y.mp,mpTotal:y.mpTotal,igual:JSON.stringify(y.cartas)===antes,repes:P.repes(y),sobres:y.sobres,canje:P.canjear(y)};
+    return out;});
+  chequear("la tabla es la que dictó Mati: común 20, full art 50",r.tabla.normal===20&&r.tabla.full===50,r.tabla);
+  chequear("sin el álbum completo no hay conversión: las repetidas se guardan y se canjean por sobres como siempre",!r.incompleto.vale&&r.incompleto.mp===0&&r.incompleto.valen===0&&r.incompleto.convertir===false&&r.incompleto.canje===true,r.incompleto);
+  chequear("con el álbum completo, cada carta del sobre se convierte (20 o 50 según el formato) y no se guarda como repetida",
+    r.completo.vale.every((v,i)=>v===(r.completo.formatos[i]==="full"?50:20))&&r.completo.nuevas===0&&r.completo.igual&&r.completo.repes===0&&r.completo.sobres===0&&
+    r.completo.mp===5+r.completo.vale.reduce((a,b)=>a+b,0)&&r.completo.mpTotal===r.completo.mp&&r.completo.canje===false,r.completo);
+  await pg.evaluate(()=>{let s=20261218;Math.random=function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};});
+  await pg.evaluate(()=>T3.cuaderno.abrir("tcg"));await pg.waitForTimeout(1300);
+  r=await leer();
+  chequear("en la pestaña, las repetidas guardadas dicen cuánto valen y ofrecen convertirlas (ya no «6 = un sobre»)",/4 repetidas/.test(r.repes)&&/valen 110 MafiaPoints/i.test(r.repes)&&/convertir/.test(r.repes)&&!/un sobre/.test(r.repes),r.repes);
+  await pg.screenshot({path:S+"c-conversion-1.jpg"});
+  await pg.click('[data-tcg="convertir"]',{force:true});await pg.waitForTimeout(600);
+  r=await leer();
+  chequear("al convertirlas suma los 110, queda una de cada carta y lo guarda",r.e.mp===150&&Object.keys(r.e.cartas).every(k=>r.e.cartas[k].n===1)&&r.e.convertidas===4&&!/convertir/.test(r.repes)&&/cada repetida vale 20/i.test(r.repes),{mp:r.e.mp,repes:r.repes});
+  await pg.click('[data-tcg="abrir"]',{force:true});await pg.waitForTimeout(700);
+  await pg.click(".t3x-ap-sobre",{force:true});await pg.waitForTimeout(1700);
+  let suma=0;
+  for(let i=0;i<2;i++){
+    await pg.click('.t3x-ap-carta[data-i="'+i+'"]',{force:true});await pg.waitForTimeout(1300);
+    const x=await pg.evaluate(i=>{const el=document.querySelector('.t3x-ap-carta[data-i="'+i+'"]');return {sello:el.querySelector(".t3x-ap-sello").textContent,full:el.classList.contains("t3x-ap-full"),pista:document.querySelector(".t3x-ap-pista").textContent};},i);
+    const v=x.full?50:20;suma+=v;
+    chequear("  la carta "+(i+1)+" del sobre sale con su sello de +"+v+" y lo dice",x.sello==="+"+v&&x.pista===(x.full?"full art repetida: +":"repetida: +")+v+" MafiaPoints",x);
+    if(i===1)await pg.screenshot({path:S+"c-conversion-2.jpg"});
+    await pg.mouse.click(20,20);await pg.waitForTimeout(500);
+  }
+  r=await pg.evaluate(()=>({pista:document.querySelector(".t3x-ap-pista").textContent,e:T3.leer("tcg2")}));
+  chequear("al final dice cuánto sumó el sobre, y los puntos ya están guardados",r.pista==="repetidas: +"+suma+" MafiaPoints"&&r.e.mp===150+suma&&Object.keys(r.e.cartas).every(k=>r.e.cartas[k].n===1),{pista:r.pista,mp:r.e.mp,suma});
+  await pg.click(".t3x-ap-listo",{force:true});await pg.waitForTimeout(700);
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
   await b.close();srv.close();process.exit(resumen()?1:0);

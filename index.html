@@ -742,22 +742,22 @@ const CONFIG = {
     "2026-12-24": {"mensaje": "", "eventoApagado": "nochebuena"},
     /* 25 · viernes — EVENTO NAVIDAD. Los regalos debajo del árbol que ELLA armó el 8/12: rompe el papel de 3 regalos (una foto enmarcada, un vale y la carta).
        Pista: navidad; completá regalosNavidad si querés cambiar los vales. */
-    "2026-12-25": {"mensaje": "", "eventoApagado": "navidad"},
+    "2026-12-25": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "eventoApagado": "navidad"},
     /* 26 · sábado — GeoMafia. GeoMafia (otra vuelta al mundo).
        Pista: después de Navidad. */
-    "2026-12-26": {"mensaje": "", "actividadApagada": {"tipo": "geo", "rondas": 3}},
+    "2026-12-26": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "actividadApagada": {"tipo": "geo", "rondas": 3}},
     /* 27 · domingo — Combate. Combate: Ponyta contra 'El Gato del Vecino' (Meowth).
        Pista: domingo. */
-    "2026-12-27": {"mensaje": "", "actividadApagada": {"tipo": "combate", "rival": "meowth", "intro": "Apareció El Gato del Vecino. El de siempre. El que nos mira mal.", "victoria": "Se fue. Volvé el año que viene, gato."}},
+    "2026-12-27": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "actividadApagada": {"tipo": "combate", "rival": "meowth", "intro": "Apareció El Gato del Vecino. El de siempre. El que nos mira mal.", "victoria": "Se fue. Volvé el año que viene, gato."}},
     /* 28 · lunes — EVENTO INOCENTES. Día de los Inocentes + 103 meses: la app 'fue discontinuada' (10 segundos de susto amable), Ponyta quema el aviso, '¡Que la inocencia te valga!'.
        Pista: 'no te librás de mí tan fácil'; 103 meses. */
-    "2026-12-28": {"mensaje": "", "eventoApagado": "inocentes"},
+    "2026-12-28": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "eventoApagado": "inocentes"},
     /* 29 · martes — Cupón. Un cupón.
        Pista: casi fin de año. */
-    "2026-12-29": {"mensaje": "", "actividadApagada": {"tipo": "cupon", "texto": "una cena donde elijas, para despedir el año"}},
+    "2026-12-29": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "actividadApagada": {"tipo": "cupon", "texto": "una cena donde elijas, para despedir el año"}},
     /* 30 · miércoles — Una nota de voz. Una nota de voz tuya (loro12.m4a).
        Pista: casi fin de año; algo que se diga mejor en voz alta. */
-    "2026-12-30": {"mensaje": "", "tinta": "azul", "actividadApagada": {"tipo": "audio", "archivo": "loro12.m4a", "texto": "Escuchá esto antes de que termine el año."}},
+    "2026-12-30": {"mensaje": "", "cartel": {"titulo": "", "dibujo": false, "texto": "Espero que te haya gustado diciembre, volvé el 31 y elegí Enero"}, "tinta": "azul", "actividadApagada": {"tipo": "audio", "archivo": "loro12.m4a", "texto": "Escuchá esto antes de que termine el año."}},
     /* 31 · jueves — EVENTO WRAPPED. Mafia Wrapped 2026: su año en la app con sus datos reales (días que abrió, cuántas veces le dijiste te amo, su carta favorita…) y cuenta regresiva a las 00:00 con fuegos.
        Pista: la última carta del año. */
     "2026-12-31": {"mensaje": "", "eventoApagado": "wrapped"},
@@ -14840,8 +14840,9 @@ X.cartel=function(f,c){
   var lista=(Array.isArray(c.lista)?c.lista:[]).map(function(t){return "<li>"+esc(t)+"</li>";}).join("");
   return '<div class="t3-cuaderno-cartel t3-cuaderno-espera t3x-cartel" style="--rot:'+X.giro("ca"+f,1.4)+'deg" role="note">'+
     '<svg class="t3-cuaderno-cartel-hilo" viewBox="0 0 200 46" aria-hidden="true"><path d="M100 6L22 44M100 6l78 38"/><circle cx="100" cy="6" r="4.5"/></svg>'+
-    '<div class="t3-cuaderno-cartel-tabla"><b>'+esc(c.titulo||"Abierto")+'</b>'+
-    X.dib(X.DIB[c.dibujo]?c.dibujo:"valija","t3-cuaderno-cartel-dib t3x-cartel-dib")+
+    /* titulo:"" y dibujo:false dejan el cartel con el texto solo (así va el del 25 al 30/12/2026) */
+    '<div class="t3-cuaderno-cartel-tabla">'+(c.titulo===""?'':'<b>'+esc(c.titulo||"Abierto")+'</b>')+
+    (c.dibujo===false?'':X.dib(X.DIB[c.dibujo]?c.dibujo:"valija","t3-cuaderno-cartel-dib t3x-cartel-dib"))+
     (c.texto?'<p>'+esc(c.texto)+'</p>':'')+(lista?'<ul>'+lista+'</ul>':'')+'</div></div>';
 };
 })();
@@ -15763,6 +15764,12 @@ var TOPE=3;          /* sobres diarios que se acumulan sin abrir */
 var TOPE_TOTAL=6;    /* con los extra por ganar juegos */
 var BIENVENIDA=2;    /* sobres del primer día */
 var REPES=6;         /* repetidas que valen un sobre */
+/* LA CONVERSIÓN (17/12/2026, Mati: "si consigue todas las cartas, hacemos sistema de conversión: carta común 20, full art
+   50"). Con el álbum completo las repetidas ya no sirven para nada, así que pasan a MafiaPoints:
+   · cada carta que sale de un sobre se convierte ahí mismo (no se guarda como repetida) y
+   · las repetidas que ya tenía guardadas se convierten todas juntas con un botón (reemplaza al "6 = un sobre").
+   Antes de completar el álbum no cambia nada. */
+var CONVERSION={normal:20,full:50};
 var PESO_NUEVA=2;    /* cuánto más fácil sale una carta que todavía no tiene */
 var PIEDAD=2;        /* sobres seguidos sin nada nuevo antes de garantizar una que falte */
 var SEQUIA=3;        /* sobres seguidos sin full art antes de garantizar una */
@@ -15926,7 +15933,7 @@ function repes(e){
 /* saca las cartas de un sobre: normales, menos la última, que a veces es full art */
 function tirar(e,azar){
   azar=azar||Math.random;
-  var usadas={};
+  var usadas={},completa=tengo(e)>=TOTAL;          /* con el álbum completo, lo que sale se convierte en MafiaPoints */
   function elegir(formato){
     var pozo=CARTAS.filter(function(c){return c.formato===formato&&!usadas[c.id];});
     if(!pozo.length)pozo=CARTAS.filter(function(c){return !usadas[c.id];});
@@ -15952,6 +15959,12 @@ function tirar(e,azar){
   e.sinFull=POR_ID[ids[ult]].formato==="full"?0:e.sinFull+1;
   var res=ids.map(function(id){
     var tenia=tiene(e,id);
+    if(completa){
+      var vale=valeCarta(id);
+      e.mp+=vale;e.mpTotal=(+e.mpTotal||0)+vale;
+      e.convertidas=(+e.convertidas||0)+1;e.mpConversion=(+e.mpConversion||0)+vale;
+      return {id:id,nueva:false,vale:vale};
+    }
     var a=e.cartas[id]||{n:0,f:T3.hoy};
     a.n=(+a.n||0)+1;if(!a.f)a.f=T3.hoy;
     e.cartas[id]=a;
@@ -15982,7 +15995,26 @@ function tirarNola(e,azar){
   if(!e.completo&&tengo(e)>=TOTAL)e.completo=T3.hoy;
   return [{id:c.id,nueva:!tenia}];
 }
+/* cuántos MafiaPoints vale una carta repetida, con el álbum completo */
+function valeCarta(id){var c=POR_ID[id];return c?(CONVERSION[c.formato]||CONVERSION.normal):0;}
+/* lo que valen las repetidas que tiene guardadas (0 si el álbum no está completo) */
+function valenRepes(e){
+  if(tengo(e)<TOTAL)return 0;
+  var t=0;
+  Object.keys(e.cartas).forEach(function(id){if(POR_ID[id])t+=Math.max(0,(+e.cartas[id].n||0)-1)*valeCarta(id);});
+  return t;
+}
+/* con el álbum completo: todas las repetidas guardadas pasan a MafiaPoints. Devuelve {n, puntos} o false */
+function convertir(e){
+  var t=valenRepes(e),n=repes(e);
+  if(!t||!n)return false;
+  Object.keys(e.cartas).forEach(function(id){if(POR_ID[id]&&e.cartas[id].n>1)e.cartas[id].n=1;});
+  e.mp+=t;e.mpTotal=(+e.mpTotal||0)+t;
+  e.convertidas=(+e.convertidas||0)+n;e.mpConversion=(+e.mpConversion||0)+t;
+  return {n:n,puntos:t};
+}
 function canjear(e){
+  if(tengo(e)>=TOTAL)return false;                 /* con el álbum completo las repetidas se convierten, no se canjean */
   if(repes(e)<REPES)return false;
   var quedan=REPES;
   Object.keys(e.cartas).filter(function(id){return POR_ID[id];}).sort(function(a,b){return e.cartas[b].n-e.cartas[a].n;}).forEach(function(id){
@@ -16206,9 +16238,14 @@ function pagina(host){
         '<button type="button" class="mq-boton t3x-tcg-abrir-nola" data-tcg="abrir-nola">Abrir</button></div></section>';
     }
     if(!e.abiertos)h+='<p class="t3x-tcg-nota">Lo prometido: MafiaTCG. Un sobre por día'+(hayJuegos()?'; si ganás el juego del día, otro':'')+'. Con '+MINIMO+' cartas se puede jugar. '+({5:"Cinco",6:"Seis",7:"Siete",8:"Ocho"}[REPES]||REPES)+' repetidas valen un sobre más.</p>';
-    if(rp>0){
+    if(rp>0&&tengo(e)>=TOTAL){
+      h+='<p class="t3x-tcg-repes">'+(rp===1?"1 repetida":rp+" repetidas")+' <small>valen '+valenRepes(e)+' MafiaPoints</small>'+
+        '<button type="button" class="t3x-tcg-canje" data-tcg="convertir">convertir</button></p>';
+    }else if(rp>0){
       h+='<p class="t3x-tcg-repes">'+(rp===1?"1 repetida":rp+" repetidas")+' <small>'+REPES+' = un sobre</small>'+
         (rp>=REPES?'<button type="button" class="t3x-tcg-canje" data-tcg="canjear">canjear</button>':'')+'</p>';
+    }else if(tengo(e)>=TOTAL){
+      h+='<p class="t3x-tcg-repes t3x-tcg-conv"><small>álbum completo: cada repetida vale '+CONVERSION.normal+' MafiaPoints · full art, '+CONVERSION.full+'</small></p>';
     }
     return h;
   }
@@ -16340,7 +16377,7 @@ function pagina(host){
         var c=POR_ID[x.id];
         return '<div class="t3x-ap-lugar"><div class="t3x-ap-carta t3x-ap-'+c.formato+'" data-i="'+i+'" role="button" tabindex="0" aria-label="carta '+(i+1)+', boca abajo">'+
           '<div class="t3x-ap-giro"><div class="t3x-ap-cara t3x-ap-atras">'+dorso()+'</div><div class="t3x-ap-cara t3x-ap-frente">'+carta(c)+'</div></div>'+
-          '<span class="t3x-ap-sello'+(x.nueva?" t3x-ap-nola":"")+'">'+(x.nueva?"¡nola!":"late")+'</span></div></div>';
+          '<span class="t3x-ap-sello'+(x.nueva?" t3x-ap-nola":"")+'">'+(x.vale?"+"+x.vale:x.nueva?"¡nola!":"late")+'</span></div></div>';
       }).join("")+'</div></div>'+
       '<p class="t3x-ap-pista" role="status">tocá el sobre</p>'+
       '<button type="button" class="mq-boton t3x-ap-listo" hidden>A la carpeta</button></div>');
@@ -16371,7 +16408,8 @@ function pagina(host){
       ap.classList.remove("t3x-con-arriba");
       if(vistas>=cartasEl.length){
         var nuevas=tirada.filter(function(x){return x.nueva;}).length;
-        pista.textContent=nuevas===0?"todas repetidas. se canjean.":nuevas===1?"una nueva para la carpeta":nuevas+" nuevas para la carpeta";
+        var conv=tirada.reduce(function(t,x){return t+(x.vale||0);},0);
+        pista.textContent=conv?"repetidas: +"+conv+" MafiaPoints":nuevas===0?"todas repetidas. se canjean.":nuevas===1?"una nueva para la carpeta":nuevas+" nuevas para la carpeta";
         listo.hidden=false;
       }else pista.textContent="tocá otra";
     }
@@ -16400,7 +16438,7 @@ function pagina(host){
           el.classList.add("t3x-sellada");
           if(full){T3.sonido("deseo",1);U.vibrar(20);}
           else T3.sonido(x.nueva?"sello":"tic",.7);
-          pista.textContent=full?(x.nueva?"¡full art!":"full art. repetida, pero full art."):x.nueva?"nola. ahora sí.":"late. va a las repetidas.";
+          pista.textContent=x.vale?(full?"full art repetida: +":"repetida: +")+x.vale+" MafiaPoints":full?(x.nueva?"¡full art!":"full art. repetida, pero full art."):x.nueva?"nola. ahora sí.":"late. va a las repetidas.";
         },780);
       }else pista.textContent=c.nombre;
     }
@@ -16453,6 +16491,10 @@ function pagina(host){
     else if(que==="duelo")jugar(true);
     else if(que==="duelo-nuevo")jugar(false);
     else if(que==="tienda"){try{T3.cuaderno.abrir("pedidos");}catch(x){}}
+    else if(que==="convertir"){
+      var cv=convertir(e);
+      if(cv){guardar(e);T3.stat("tcg-convertidas",cv.n);T3.sonido("exito",.8);pintar();X.aviso((cv.n===1?"1 repetida":cv.n+" repetidas")+": +"+cv.puntos+" MafiaPoints.");}
+    }
     else if(que==="canjear"){
       if(canjear(e)){guardar(e);T3.stat("tcg-canjes");T3.sonido("sello",.8);pintar();marcarPestana();}
     }
@@ -16478,7 +16520,7 @@ T3.tcg={
   sobreHTML:function(de){return sobre(0,de||true);},POR_VICTORIA:POR_VICTORIA,DUELOS_POR_DIA:DUELOS_POR_DIA,
   /* cuántos sobres de una carta tiene sin abrir (de = "adviento": solo los del adviento) */
   sobresDeUna:function(de){try{var e=estado();return de==="adviento"?e.nolasAdv:e.nolas;}catch(x){return 0;}},
-  _prueba:{opciones:PRUEBA,estado:estado,guardar:guardar,ponerAlDia:ponerAlDia,tirar:tirar,tirarNola:tirarNola,repes:repes,canjear:canjear,tengo:tengo,carta:carta,dorso:dorso,
+  _prueba:{opciones:PRUEBA,estado:estado,guardar:guardar,ponerAlDia:ponerAlDia,tirar:tirar,tirarNola:tirarNola,repes:repes,canjear:canjear,convertir:convertir,valenRepes:valenRepes,CONVERSION:CONVERSION,tengo:tengo,carta:carta,dorso:dorso,
     anotarDuelo:anotarDuelo,duelosHoy:duelosHoy,quedanDuelos:quedanDuelos,arrancarDuelo:arrancarDuelo,darPuntos:darPuntos,
     repintar:function(){if(paginaViva)paginaViva();},
     TOTAL:TOTAL,MINIMO:MINIMO,DUELOS_POR_DIA:DUELOS_POR_DIA,POR_SOBRE:POR_SOBRE,POR_VICTORIA:POR_VICTORIA,LL:LL,LL_DUELO:LL_DUELO}

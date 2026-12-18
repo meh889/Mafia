@@ -354,10 +354,11 @@ tiene que ser compatible".
   describe). En la solapa de Ponyta queda una tarjeta chica (`t3x-pou`: cómo está, cinco barras, "entrar a su casita") y lo
   demás es **la casita**: una capa a pantalla completa (`cz-capa t3x-ocupa`; todas sus clases empiezan con `cz-`) con cinco
   ambientes (sala, cocina, baño, su cuarto, patio), su cuaderno, la tiendita, el ropero, cinco juegos y cuatro entrenamientos.
-- **Dónde está.** En EXTRAS, entre `/*<<POU-JS*/` y `/*POU-JS>>*/` (y `POU-CSS` en los estilos), legible y comentado, en
-  siete bloques: 1 núcleo (el estado y las reglas, sin pantalla: `T3.pou.comer`, `.alDia`, `.entrenar`…) · 2 datos
-  (`T3.pou.D`: comidas, juguetes, decoración, niveles, misiones, sellos, lo que dice) · 3 la casita (la pantalla, los
-  ambientes, Ponyta, lo que hace sola) · 4 cuidados · 5 paneles · 6 juegos · 7 entrenar. Los bloques 3 a 5 comparten una
+- **Dónde está.** En EXTRAS, entre `/*<<POU-JS*/` y `/*POU-JS>>*/` (y `POU-CSS` en los estilos: el sistema, la casita,
+  las hojas, los juegos y los ajustes para pantallas chicas), legible y comentado, en ocho bloques: 1 núcleo (el estado y
+  las reglas, sin pantalla: `T3.pou.comer`, `.alDia`, `.entrenar`…) · 2 datos (`T3.pou.D`: comidas, juguetes, decoración,
+  niveles, misiones, sellos, lo que dice) · 2½ el arte (`T3.pou.ARTE`: ver "Cómo se ve la casita") · 3 la casita (la
+  pantalla, los ambientes, Ponyta, lo que hace sola) · 4 cuidados · 5 paneles · 6 juegos · 7 entrenar. Los bloques 3 a 5 comparten una
   sola función (termina en "FIN DE LA CASITA"). Fuera de ahí solo tocó: `T3.ponyta.manta` (la presta el módulo de Ponyta),
   dos renglones del taller, el texto de la tienda y cinco prendas en `T3.ropa`.
 - **Los dibujos.** Ponyta y Rapidash son los de siempre (`T3.ponyta.svg`, vestida por `T3.ropa`): **no se dibujan Pokémon
@@ -404,6 +405,76 @@ tiene que ser compatible".
 - En el WebKit del laboratorio todo va más lento: en `l.cjs` lo que tarda (el saludo que se escribe letra por letra, la
   ducha que enjuaga) se espera por estado, no por tiempo. La primera pasada (17/12) encontró así un error de verdad: al
   frotarle el lomo los corazones salían solo por dejar el dedo apoyado, no por moverlo.
+
+### Cómo se ve la casita (la pasada visual del 18/12/2026)
+Lo pidió Mati con otra lista larga ("elevar radicalmente la calidad visual… que parezca un videojuego terminado, no una
+web con botones… no una copia de Pou") y una regla: **"visualizá el resultado"**: no juzgar por el código; mirar capturas,
+corregir y volver a mirar. Y una aclaración: **"siempre de celular, iPhone, el resto no se usan"** (tablet y escritorio no
+se cuidan). No cambió ninguna mecánica: es cómo se ve y cómo se mueve.
+- **La dirección**: una casita de papel recortado, apoyada en el escritorio oscuro al lado del cuaderno, iluminada por su
+  fuego. Tinta y papel, los del cuaderno; el color sale de ella (la brasa, la llama, el rosa de la oreja, el lila de los
+  cascos) y de la menta, que es de ellos. Los colores, la letra y las piezas están arriba de los estilos (`--cz-…`,
+  `.cz-boton`, `.cz-redondo`, `.cz-barra`): lo nuevo se arma con eso, no con colores sueltos.
+- **A Ponyta no se la redibujó**: es un personaje de Pokémon y su dibujo es el de siempre. Lo que se trabajó es su
+  presencia: 182 px de ancho en el escenario, sombra blanda, el resplandor de su fuego en el piso (de noche es la luz del
+  ambiente) y cómo se mueve (camina estirándose, se mece con los mimos, llega con un saltito). Tampoco hay Poké Balls ni
+  otros Pokémon.
+- **La letra**: Grandstander (libre: `fuentes/grandstander.woff2`, con su licencia al lado) para todo lo de la casita.
+  Caveat queda solo para lo que dice Ponyta y lo anotado a mano. Los rótulos van en minúscula.
+- **El arte** (`T3.pou.ARTE`, el bloque 2½): los iconos con relleno (`ARTE.ico("sala")`: 48×48, tinta y relleno plano,
+  como la comida); `ARTE.grado(svg, momento)`: cada ambiente se dibuja una sola vez, de día, y se tiñe para el amanecer,
+  el atardecer y la noche (lo que da luz va entre `ARTE.luz(…)` y no se tiñe; lo que está adentro de un ambiente
+  —juguetes, adornos, la maceta— pasa por `segunLaHora()`); el cielo (`ARTE.cielo`) y las tiras de paisaje que se repiten
+  (`ARTE.tira` y `ARTE.correr`: lo lejano, la vereda, el camino), que usan Saltos, Carreras y Entrenar.
+- **La pantalla**: el dibujo del ambiente ocupa todo el ancho y va de arriba de todo hasta la bandeja; los marcadores
+  flotan encima (volver, el nivel con su barra y las chispas; abajo, las cinco necesidades en anillos y la cámara). El
+  escenario donde pasa todo sigue siendo de 360×400, pero cada ambiente se dibuja de 360×662: `ARRIBA` (190) de pared por
+  arriba, que casi siempre queda atrás de los marcadores, y `FRENTE` (72) de piso por delante. Arriba de todo hay un
+  borde oscuro: ahí va la hora del iPhone, que la app muestra en blanco (`black-translucent`). Abajo, el muelle: la
+  bandeja (una tira de papel) y las pestañas de los ambientes, de colores como las del cuaderno; la de acá se une con la
+  bandeja.
+- **Qué tapan los marcadores** (`medir()`): en un iPhone con isla, del escenario se ve desde el renglón 13 para abajo
+  (lo de más arriba queda atrás de las necesidades) y todo el piso de adelante. En uno bajito (SE) no entra todo: ahí se
+  muestra menos piso adelante (`C.frenteV`, 24 como mínimo) para que la pared se vea igual desde el renglón 14, que es
+  donde cuelgan la guirnalda y el pasacalle. Por eso **nada fijo va más arriba del renglón 14** ni en la franja de
+  arriba de la sala (ahí aparecen además los avisos). Lo mira `l.cjs`, en la parte del iPhone bajito.
+- **Los ambientes** (`sala()`, `cocina()`, `bano()`, `cuarto()`, `patio()`): piso en perspectiva (`fuga()`), ventana con
+  cortinas, el parche de sol con la cruz de la ventana, muebles, y dos detalles que están vivos, los dos en la cocina: el
+  reloj marca la hora de verdad y el almanaque, el día de hoy (el reloj estuvo en la sala: con la isla del iPhone quedaba
+  tapado por los marcadores, y abajo de ellos cuelgan la guirnalda y el pasacalle). El trazo de los fondos (`LINEA`) es
+  más suave que el de ella y el de las cosas que se tocan, para que se despeguen.
+- **La pared de la sala** tiene un lugar para cada cosa (`.cz-d-…`): arriba, la guirnalda y el pasacalle de la Sorpresa;
+  entre la puerta y la ventana, las dos primeras fotos de la tienda grande (la tercera va en la puerta) y, abajo, el
+  banderín, el cuadro y el estante de mangas. **Con fotos pegadas, esos tres bajan un renglón** (`cz-con-fotos`) para no
+  quedar atrás de ellas. Si se suma un adorno, buscarle un hueco que no pise a los otros y mirarlo con todo colgado
+  (una compra de la tienda grande no puede desacomodar la casita).
+- **Lo que flota arriba de ella es de ella**: el globo de lo que dice (mientras habla, lo que piensa no se muestra). El
+  medidor del baño (jabón y agua) no va ahí —lo tapaban el globo y la ducha, que se sostiene justo arriba—: es una solapa
+  que asoma de la bandeja, al lado de la esponja. Y mientras se le limpian los cascos, lo que tenga adelante (la bañera)
+  se transparenta para que se vean.
+- **Las hojas**: la tiendita tiene toldo, estantes y etiquetas colgando (las muestras de empapelado y de piso se dibujan
+  con `muestraDe`); el ropero, barrales con perchas; su cuaderno, renglones, la foto con cinta y sellos de goma; "a
+  jugar", una cartelera. Las tarjetas que se festejan llevan rayos girando y la de nivel, una cucarda.
+- **Los juegos**: cada uno en su lugar (el cielo a la hora que es, la pared de noche de Chispas, el paño de Memoria, el
+  pasto del jardín), con el campo apoyado abajo (`S.ancla="abajo"`) o en el medio con aire (`S.margen`) y los mandos en
+  una tira como la bandeja. La presentación trae la insignia del juego; el resultado de una carrera, cómo llegaron los
+  cuatro. En la carrera el semáforo va adelante de ellos (corren hacia la izquierda) y el nombre de cada rival, atrás.
+- **Las tiras que corren** (`ARTE.tira`): llevan las copias que hagan falta para cubrir el campo (360) aunque estén
+  corridas una copia entera, y cada copia pisa un pelo a la anterior para que no se vea la costura. La calle de la
+  carrera mide 260: con dos copias, cada tanto quedaba una franja celeste al costado (lo mira `l.cjs`).
+- **Para mirar** (que pase la prueba no alcanza): las capturas de `l.cjs` (`SALIDA=carpeta DPR=2`). En la sesión no hay
+  isla ni rayita y no se llega a Google Fonts: para ver lo que ve un iPhone hay que ponerlas a mano en la página antes de
+  capturar (`document.documentElement.style.setProperty("--t3x-isla","47px")`, y `--t3x-rayita`, `34px`) y servir Caveat y
+  las otras dos desde npm (`@fontsource/caveat`…) contestando el pedido a fonts.googleapis.com; si no, lo que dice Ponyta
+  sale en una letra cualquiera. Mirar siempre de día y de noche, con ropa puesta, como Rapidash y en 375×667. **Sin la
+  isla puesta las capturas engañan**: lo de arriba parece libre y en el iPhone lo tapan los marcadores (así pasó la
+  primera vuelta con el reloj de la sala tapado). Y mirar también lo que dura poco (el baño paso a paso, una compra, la
+  largada y la llegada de una carrera, un tropiezo) y la sala con todo lo de la tienda grande colgado.
+- **Dos trampas de los estilos**: `.cz-hoja-cuerpo ul{margin:0;padding:0}` le gana a una regla de una sola clase, así que
+  una lista adentro de una hoja que necesite margen o relleno lo pide con `.cz-hoja-cuerpo ul.clase` (el barral del
+  ropero estuvo sin su lugar por eso, y la percha pisaba el título). Y lo que se dibuja adentro del campo de un juego se
+  recorta con el campo, que ya no se ve como una caja: lo que tiene que cubrir la pantalla (el fogonazo de un tropiezo,
+  `S.golpe()`) va en la capa del juego.
 
 ## Para ver una fecha
 - `?fecha=AAAA-MM-DD` en la URL, o la máquina del tiempo (5 toques rápidos en el número de hoja → PIN),

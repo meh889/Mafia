@@ -214,6 +214,13 @@ const HOY="2026-12-17";                                   /* un jueves */
     chequear("su cuarto: a dormir y el ropero",bandejas.cuarto.botones==="dormir,ropero",bandejas.cuarto);
     chequear("el patio: los juegos, entrenar y la regadera",bandejas.patio.botones==="juegos,entrenar"&&bandejas.patio.utiles==="regadera",bandejas.patio);
     chequear("la sala: sus juguetes y los juegos",bandejas.sala.utiles==="juguete:bollito,juguete:pelota"&&bandejas.sala.botones==="juegos"&&bandejas.sala.fondo,bandejas.sala);
+    /* dos cosas que están vivas en el dibujo de la cocina: el reloj (la hora de verdad) y el almanaque (el día de hoy) */
+    await ir(pg,"cocina");
+    r=await pg.evaluate(()=>{const g=document.querySelector(".cz-fondo .cz-reloj"),gr=t=>t?parseFloat(t.slice(7)):null,d=T3.ahora();
+      return {h:g&&gr(g.querySelector(".cz-aguja-h").getAttribute("transform")),m:g&&gr(g.querySelector(".cz-aguja-m").getAttribute("transform")),hora:d.getHours(),min:d.getMinutes(),
+        dia:(document.querySelector(".cz-fondo text")||{}).textContent,hoy:+String(T3.hoy).split("-")[2]};});
+    chequear("en la cocina, el reloj marca la hora de verdad y el almanaque, el día de hoy",r.h!==null&&Math.abs(r.h-((r.hora%12)+r.min/60)*30)<=1&&Math.abs(r.m-r.min*6)<=6&&+r.dia===r.hoy,r);
+    await ir(pg,"sala");
     /* las caricias: frotarle el lomo */
     await pg.waitForTimeout(600);
     r=await pg.evaluate(()=>{const A=T3.pou._prueba.actor(),l=A.lomo(),e=document.querySelector(".cz-escena").getBoundingClientRect(),k=e.width/360;return {x:e.left+l[0]*k,y:e.top+l[1]*k+10,animo:T3.pou._prueba.E().n.animo};});
@@ -283,6 +290,9 @@ const HOY="2026-12-17";                                   /* un jueves */
     let B=await pg.evaluate(()=>{const b=T3.pou._prueba.bano();return b&&{espuma:b.espuma,ok:b.enjabonada,blobs:document.querySelectorAll(".cz-espuma").length,medidor:!!document.querySelector(".cz-medidor")};});
     if(B&&!B.ok){await arrastrar(pg,'.cz-item[data-util="esponja"]',zigzag(16));B=await pg.evaluate(()=>{const b=T3.pou._prueba.bano();return b&&{espuma:b.espuma,ok:b.enjabonada,blobs:document.querySelectorAll(".cz-espuma").length,medidor:!!document.querySelector(".cz-medidor")};});}
     chequear("la esponja la llena de espuma hasta que queda enjabonada",!!B&&B.ok&&B.espuma===100&&B.blobs>=8&&B.medidor,B);
+    r=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(),m=document.querySelector(".cz-muelle .cz-medidor"),a=R(document.querySelector(".cz-actor")),b=R(document.querySelector(".cz-bandeja"));
+      if(!m)return null;const c=R(m);return {abajoDeElla:c.top>=a.bottom-2,pegado:Math.abs(c.bottom-b.top)<=14,jabon:m.querySelector('[data-k="j"] i').style.width};});
+    chequear("cuánto jabón y cuánta agua lleva se ve en una solapa pegada a la bandeja (no arriba de ella: ahí van el globo y la ducha)",!!r&&r.abajoDeElla&&r.pegado&&r.jabon==="100%",r);
     r=await pg.evaluate(()=>T3.pou._prueba.E().n.higiene);
     chequear("todavía no está limpia: falta enjuagarla",r<40,r);
     /* la ducha se deja arriba de ella hasta que termina de enjuagarla (unos cuatro segundos) */
@@ -300,10 +310,15 @@ const HOY="2026-12-17";                                   /* un jueves */
     await arrastrar(pg,'.cz-item[data-util="cepillo"]',zigzag(20));await pg.waitForTimeout(700);e=await E(pg);
     chequear("el cepillo, pasándoselo por el lomo, la deja brillante",e.cont.cepillados===1&&!!e.ef.brillo&&e.dia.cepillo===true,e.cont);
     await toque(pg,'.cz-item[data-util="cascos"]');
+    await pg.waitForTimeout(350);
+    const tina=await pg.evaluate(()=>+getComputedStyle(document.querySelector(".cz-frente")).opacity);
     r=await pg.evaluate(()=>document.querySelectorAll(".cz-casco").length);
     for(let i=0;i<4;i++){await pg.click('.cz-casco[data-i="'+i+'"]',{force:true});await pg.waitForTimeout(180);}
     await pg.waitForTimeout(600);e=await E(pg);
     chequear("el limpiacascos marca los cuatro cascos; tocándolos quedan limpios",r===4&&e.cont.cascos===1&&!!e.ef.cascos&&!(await pg.$(".cz-casco")),{r,c:e.cont});
+    await pg.waitForFunction(()=>+getComputedStyle(document.querySelector(".cz-frente")).opacity>.95,null,{timeout:4000}).catch(()=>{});
+    const tina2=await pg.evaluate(()=>+getComputedStyle(document.querySelector(".cz-frente")).opacity);
+    chequear("mientras se le limpian los cascos, la bañera se transparenta para que se vean; después vuelve",tina<.5&&tina2>.95,{tina,tina2});
     chequear("baño, cepillo, cascos y melena el mismo día: impecable",e.dia.impecable===true&&!!e.ef.impecable&&e.cont.impecables===1&&!!e.logros.impecable,{d:e.dia,l:Object.keys(e.logros)});
     r=await pg.evaluate(()=>[].map.call(document.querySelectorAll(".cz-bandeja .cz-hecho"),h=>h.parentNode.getAttribute("data-util")).join());
     chequear("la bandeja marca lo que ya se hizo",r==="cepillo,cascos,fuelle",r);
@@ -441,9 +456,9 @@ const HOY="2026-12-17";                                   /* un jueves */
     await pg.click('.cz-hoja-pie [data-cz="comprar"]',{force:true});await pg.waitForTimeout(300);e=await E(pg);
     chequear("si no alcanzan las chispas dice cuántas faltan y no compra",e.ch===10&&!!e.inv.j.peluche&&!e.inv.j.cajita&&/FALTAN 210/i.test(r.pie)&&r.des==="true",{ch:e.ch,r});
     await pg.click(".cz-cerrar",{force:true});await pg.waitForTimeout(500);
-    r=await pg.evaluate(()=>({techo:document.querySelector(".cz-techo").style.background,pared:document.querySelector(".cz-fondo svg").innerHTML.indexOf("#CDEBDB")>=0,jug:[].map.call(document.querySelectorAll(".cz-jug"),j=>j.getAttribute("data-id")).join()}));
+    r=await pg.evaluate(()=>({pared:/#C9EBD9/i.test(document.querySelector(".cz-fondo svg").innerHTML),jug:[].map.call(document.querySelectorAll(".cz-jug"),j=>j.getAttribute("data-id")).join()}));
     await foto(pg,"sala-decorada");
-    chequear("al cerrar, la sala ya tiene el empapelado nuevo y el juguete nuevo",r.pared&&/205, 235, 219|CDEBDB/i.test(r.techo)&&/peluche/.test(r.jug),r);
+    chequear("al cerrar, la sala ya tiene el empapelado nuevo y el juguete nuevo",r.pared&&/peluche/.test(r.jug),r);
     chequear("nada de esto tocó los MafiaPoints",await pg.evaluate(m=>T3.tcg.puntos()===m,mp0));
     /* el ropero: el mismo de la tienda grande */
     await ir(pg,"cuarto");await pg.click('[data-cz="ropero"]',{force:true});await pg.waitForTimeout(900);
@@ -574,11 +589,16 @@ const HOY="2026-12-17";                                   /* un jueves */
     antes=await E(pg);
     await pg.evaluate(()=>{T3.pou.juegos.abrir("carrera");});await pg.waitForTimeout(400);
     r=await pg.evaluate(()=>({cir:[].map.call(document.querySelectorAll('[data-k="c"],.cz-j-ops-col button'),b=>b.innerText.replace(/\s+/g," ")).filter((v,i,a)=>a.indexOf(v)===i).join("|"),dif:[].map.call(document.querySelectorAll('[data-k="d"]'),b=>b.innerText.replace(/\s+/g," ")).join("|")}));
-    await pg.click('[data-j="empezar"]',{force:true});await pg.evaluate(BOT,"carrera");
+    await pg.click('[data-j="empezar"]',{force:true});
+    await pg.evaluate(()=>{window.__calle={n:0,hueco:0};window.__calleT=setInterval(()=>{const t=document.querySelector(".cz-ca-piso .cz-j-tira"),p=document.querySelector(".cz-ca-piso");if(!t||!p)return;
+      const a=t.getBoundingClientRect(),b=p.getBoundingClientRect();window.__calle.n++;window.__calle.hueco=Math.max(window.__calle.hueco,a.left-b.left,b.right-a.right);},60);});
+    await pg.evaluate(BOT,"carrera");
     await pg.waitForTimeout(7000);await foto(pg,"carrera");
     const enCarrera=await pg.evaluate(()=>{const S=T3.pou.juegos.actual(),v=S.ver();return {v,rivales:[].map.call(document.querySelectorAll(".cz-ca-rival em"),e=>e.innerText).join(),senales:[].map.call(document.querySelectorAll(".cz-ca-senal"),e=>e.innerText).join("|")};});
     txt=await finDePartida(pg,150000);e=await E(pg);
     chequear("Carreras: tres circuitos de Olivos y tres dificultades",/Las diez cuadras/.test(r.cir)&&/Vuelta a la heladería/.test(r.cir)&&/Hasta Unicenter/.test(r.cir)&&/tranqui.*en serio.*picante/.test(r.dif),r);
+    const calle=await pg.evaluate(()=>{clearInterval(window.__calleT);return window.__calle;});
+    chequear("Carreras: la calle cubre el campo de punta a punta toda la carrera (sin huecos al costado)",calle.n>50&&calle.hueco<=.5,calle);
     chequear("Carreras: corre contra tres garabatos del cuaderno, de una casa a la otra",enCarrera.rivales.split(/(?=[A-Z])/).length===3&&/cuadra 1\|cuadra 2/.test(enCarrera.senales)&&/la mía/.test(enCarrera.senales)&&/tu casa/.test(enCarrera.senales)&&enCarrera.v.d>60,enCarrera);
     chequear("Carreras: galopando con cabeza (soltando para recuperar el aire) gana la tranqui, y queda el tiempo",/¡primera!/.test(txt)&&e.rec["carrera-cuadras-1"]&&e.rec["carrera-cuadras-1"].gano===true&&e.rec["carrera-cuadras-1"].mejor>30&&e.cont["gano-carrera"]===1&&Math.round(antes.n.energia-e.n.energia)===12,{txt,rec:e.rec["carrera-cuadras-1"]});
     await salirDelJuego(pg);
@@ -702,10 +722,14 @@ const HOY="2026-12-17";                                   /* un jueves */
     /* un iPhone bajito */
     x=await nueva({vp:{width:375,height:667},estado:estado({nivel:10,n:{panza:80,animo:70,energia:100,higiene:80,salud:90}})});pg=x.pg;
     await entrar(pg);await pg.waitForTimeout(500);
-    const cabe=()=>pg.evaluate(()=>{const q=s=>document.querySelector(s),R=e=>e.getBoundingClientRect();const c=R(q(".cz-caja")),n=R(q(".cz-nav")),b=R(q(".cz-bandeja")),a=R(q(".cz-arriba")),p=R(q(".cz-actor"));
-      return {caja:c.left>=-1&&c.right<=innerWidth+1&&c.top>=a.bottom-1&&c.bottom<=b.top+1,nav:n.bottom<=innerHeight+1&&n.top>=b.bottom-1,pony:p.top>=c.top&&p.bottom<=c.bottom+8,k:Math.round(c.width/364*100)/100,sinScroll:document.querySelector(".cz").scrollWidth<=innerWidth+1};});
+    /* el dibujo del ambiente ocupa todo el ancho y va de arriba de todo hasta la bandeja (los marcadores flotan encima);
+       ella tiene que verse entera: abajo de los marcadores y arriba de la bandeja */
+    const cabe=()=>pg.evaluate(()=>{const q=s=>document.querySelector(s),R=e=>e.getBoundingClientRect();const c=R(q(".cz-caja")),m=R(q(".cz-marco")),n=R(q(".cz-nav")),b=R(q(".cz-bandeja")),a=R(q(".cz-necs")),p=R(q(".cz-actor"));
+      return {caja:m.left>=-1&&m.right<=innerWidth+1&&m.top>=-1&&m.bottom<=b.top+1&&c.bottom<=b.top+1,nav:n.bottom<=innerHeight+1&&n.top>=b.bottom-1,pony:p.top>=a.bottom-2&&p.bottom<=b.top,k:Math.round(c.width/360*100)/100,sinScroll:document.querySelector(".cz").scrollWidth<=innerWidth+1};});
     r=await cabe();await foto(pg,"chica-sala");
     chequear("en un iPhone bajito (375×667) entra todo: arriba, el escenario, la bandeja y los ambientes",r.caja&&r.nav&&r.pony&&r.sinScroll&&r.k>=.9,r);
+    const pared=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(),e=R(document.querySelector(".cz-escena")),k=e.width/360;return {desde:Math.round((R(document.querySelector(".cz-necs")).bottom-e.top)/k),hasta:Math.round((R(document.querySelector(".cz-bandeja")).top-e.top)/k)};});
+    chequear("ahí se muestra menos piso adelante, para que los marcadores no tapen la pared (se ve desde donde cuelga la guirnalda hasta pasado el zócalo)",pared.desde<=24&&pared.hasta>=410,pared);
     await pg.click(".cz-nav-extra[data-cz='cuaderno']",{force:true});await pg.waitForTimeout(600);
     r=await pg.evaluate(()=>{const p=document.querySelector(".cz-hoja-papel").getBoundingClientRect(),c=document.querySelector(".cz-hoja-cuerpo");return {dentro:p.top>=0&&p.bottom<=innerHeight+1,scroll:c.scrollHeight>c.clientHeight};});
     chequear("su cuaderno entra y se puede recorrer",r.dentro&&r.scroll,r);

@@ -4044,6 +4044,7 @@ button.cz-d-guirnalda{left:0;top:0;width:360px;height:40px;padding:0;border:0;ba
 .cz-corazones svg{display:block;width:100%;height:100%;fill:#EADFC8;stroke:#2B2118;stroke-width:1.4}
 .cz-corazones .cz-lleno svg{fill:var(--t3-sello,#B33A2B)}
 .cz-necesidades li,.cz-atributos li{display:grid;grid-template-columns:74px 1fr 30px;align-items:center;gap:2px 8px;margin-top:9px}
+.cz-atributos li{grid-template-columns:98px 1fr 34px}
 .cz-necesidades b,.cz-atributos b{font:700 19px/1 var(--t3-mano,cursive)}
 .cz-necesidades em,.cz-atributos em{font:700 12px var(--t3-mono,monospace);font-style:normal;text-align:right}
 .cz-necesidades small{grid-column:2/4;font-size:11.500px;color:#6E5C46}
@@ -19215,8 +19216,10 @@ var D=PK.D={};                                         /* los catálogos: los ll
 var NEC=["panza","animo","energia","higiene","salud"];
 var NOMBRE={panza:"panza",animo:"ánimo",energia:"energía",higiene:"limpieza",salud:"salud"};
 /* lo que bajan por hora estando despierta. Pensado para una visita por día: al otro día tiene hambre y ganas de un
-   baño, pero nada está en cero */
-var BAJA={panza:3,animo:2,energia:3.5,higiene:1.4};
+   baño, pero nada está en cero. La energía baja despacio sola (un día entero despierta le saca un tercio): lo que la
+   cansa de verdad es jugar y entrenar. Probado con una rutina de un mes (jugar y entrenar a la mañana, pasar a la
+   noche): a la noche llega cansada pero no agotada, y a la mañana siguiente amanece descansada y con hambre. */
+var BAJA={panza:3,animo:2,energia:2.2,higiene:1.4};
 var DESCANSA=13;                                       /* energía que recupera por hora dormida */
 var PISO={panza:10,animo:20,energia:8,higiene:10,salud:35};   /* de acá no bajan solas, por más que pase el tiempo */
 var POCO=30;                                           /* por debajo de esto, lo pide */
@@ -19419,7 +19422,7 @@ function darXP(e,n){
   while(e.nivel<NIVEL_MAX&&e.xp>=xpPara(e.nivel)){
     e.xp-=xpPara(e.nivel);
     e.nivel++;
-    var premio=10+5*e.nivel;
+    var premio=10+2*e.nivel;
     e.ch+=premio;
     encolar(e,{t:"nivel",n:e.nivel,ch:premio});
     if(e.nivel===5||e.nivel%10===0)recuerdo("nivel-"+e.nivel,"llegó al nivel "+e.nivel+".");
@@ -19561,7 +19564,8 @@ function melena(e){
 /* un corazón de caricia. Sube el ánimo siempre; el vínculo, hasta un tope por día (para que no sea de tanto frotar) */
 function mimo(e,n){
   n=n||1;
-  sube(e,"animo",1.6*n);
+  /* los primeros veinte corazones del día valen enteros; después suman poquito (los mimos no reemplazan lo demás) */
+  sube(e,"animo",((+e.dia.mimos||0)<20?1.6:.5)*n);
   e.dia.mimos=(+e.dia.mimos||0)+n;
   if(e.dia.mimos<=24)darVinculo(e,.25*n);
   cont(e,"mimos",n);
@@ -19972,15 +19976,15 @@ D.EFECTOS={
 D.JUGUETES={
   bollito:{nombre:"Bollito de papel",art:"el",precio:0,desde:1,tira:1,animo:5,energia:2,nota:"Una hoja del cuaderno hecha un bollo. El primero es gratis.",
     dib:function(){return I('<path d="M9 26l4-12 10-5 11 2 6 10-2 12-11 6-12-2z" fill="#FBF5E7"/><path d="M11 23l28 4" stroke="#BFD0DE" stroke-width="1.400"/><path d="M13 14l11 8 10-11M24 22l14 11M24 22l-9 15M23 9l1 13" stroke="#8F8577" stroke-width="1.300"/>');}},
-  pelota:{nombre:"Pelota",art:"la",precio:60,desde:2,tira:1.1,animo:7,energia:3,nota:"Rebota. La cabecea.",
+  pelota:{nombre:"Pelota",art:"la",precio:80,desde:2,tira:1.1,animo:7,energia:3,nota:"Rebota. La cabecea.",
     dib:function(){return I('<circle cx="24" cy="24" r="17" fill="#FBF5E7"/><path d="M24 7c-7 5-7 29 0 34 7-5 7-29 0-34z" fill="#E0483B"/><path d="M8 19c6 4 26 4 32 0M8 29c6-4 26-4 32 0" stroke-width="1.600"/><path d="M13 14c2-2 4-3 6-3.500" stroke="#fff" stroke-width="2.200" opacity=".8"/>');}},
-  avioncito:{nombre:"Avioncito de papel",art:"el",precio:90,desde:3,tira:1.3,animo:8,energia:4,nota:"Se tira con el dedo. Ella lo corre y lo trae.",
+  avioncito:{nombre:"Avioncito de papel",art:"el",precio:120,desde:3,tira:1.3,animo:8,energia:4,nota:"Se tira con el dedo. Ella lo corre y lo trae.",
     dib:function(){return I('<path d="M4 23L44 7 30 41l-6-12z" fill="#FBF5E7"/><path d="M44 7L24 29l-2 10 8 2" fill="#E6D7BC"/><path d="M44 7L24 29" stroke-width="1.500"/><path d="M12 22l12 4" stroke="#BFD0DE" stroke-width="1.300"/>');}},
-  ladrillito:{nombre:"Ladrillitos",art:"los",precio:70,desde:2,tira:.9,animo:6,energia:2,nota:"Para apilar. Ojo dónde quedan.",
+  ladrillito:{nombre:"Ladrillitos",art:"los",precio:90,desde:2,tira:.9,animo:6,energia:2,nota:"Para apilar. Ojo dónde quedan.",
     dib:function(){return I('<rect x="7" y="21" width="34" height="18" rx="2" fill="#E0483B"/><rect x="12" y="14" width="9" height="7" rx="1.500" fill="#E0483B"/><rect x="27" y="14" width="9" height="7" rx="1.500" fill="#E0483B"/><path d="M10 25h10" stroke="#fff" stroke-width="2" opacity=".55"/>');}},
-  peluche:{nombre:"Peluche de nigiri",art:"el",precio:120,desde:4,tira:1,animo:6,energia:0,nota:"Para dormir abrazada. Descansa mejor.",
+  peluche:{nombre:"Peluche de nigiri",art:"el",precio:160,desde:4,tira:1,animo:6,energia:0,nota:"Para dormir abrazada. Descansa mejor.",
     dib:function(){return I(NIGIRI+'<circle cx="18" cy="33" r="1.300" fill="#2B2118"/><circle cx="30" cy="33" r="1.300" fill="#2B2118"/><path d="M21.500 35c1.500 1.500 3.500 1.500 5 0" stroke-width="1.400"/>');}},
-  cajita:{nombre:"Cajita de música",art:"la",precio:150,desde:6,tira:1.2,animo:9,energia:1,nota:"Se le da cuerda. Baila. De noche le da sueño.",
+  cajita:{nombre:"Cajita de música",art:"la",precio:220,desde:6,tira:1.2,animo:9,energia:1,nota:"Se le da cuerda. Baila. De noche le da sueño.",
     dib:function(){return I('<path d="M9 21l4-12h30l-4 12z" fill="#B58E5F"/><rect x="9" y="21" width="30" height="18" rx="2" fill="#C9A77A"/><path d="M39 30h6M45 26v8" stroke-width="2.200"/><circle cx="24" cy="30" r="4" fill="#F5C542"/><path d="M19 15v-6l5-1.500v5.500" stroke-width="1.500"/><circle cx="17.500" cy="15" r="1.800" fill="#2B2118"/><circle cx="22.500" cy="13" r="1.800" fill="#2B2118"/>');}}
 };
 D.ORDEN_JUGUETES=["bollito","pelota","ladrillito","avioncito","peluche","cajita"];
@@ -19989,24 +19993,24 @@ D.ORDEN_JUGUETES=["bollito","pelota","ladrillito","avioncito","peluche","cajita"
 /* clase: "fondo" (empapelado: uno por vez) · "piso" (uno por vez) · "adorno" (varios a la vez, en la sala) */
 D.DECO={
   cuaderno:{clase:"fondo",nombre:"Papel del cuaderno",precio:0,desde:1,nota:"Rayado, como todo acá.",color:"#F3E9D6"},
-  mentita:{clase:"fondo",nombre:"Empapelado menta granizada",precio:260,desde:5,nota:"Verde, con chispitas.",color:"#CDEBDB"},
-  academia:{clase:"fondo",nombre:"Empapelado de la Academia",precio:320,desde:7,nota:"Celeste y blanco. Como corresponde.",color:"#BFDDF2"},
-  paris:{clase:"fondo",nombre:"Empapelado de París",precio:380,desde:9,nota:"Bordó, para pasear abajo de la torre.",color:"#E7C7C9"},
-  estrellas:{clase:"fondo",nombre:"Cielo del día 3000",precio:500,desde:12,nota:"De noche todo el día.",color:"#2A3566"},
+  mentita:{clase:"fondo",nombre:"Empapelado menta granizada",precio:300,desde:5,nota:"Verde, con chispitas.",color:"#CDEBDB"},
+  academia:{clase:"fondo",nombre:"Empapelado de la Academia",precio:400,desde:7,nota:"Celeste y blanco. Como corresponde.",color:"#BFDDF2"},
+  paris:{clase:"fondo",nombre:"Empapelado de París",precio:500,desde:9,nota:"Bordó, para pasear abajo de la torre.",color:"#E7C7C9"},
+  estrellas:{clase:"fondo",nombre:"Cielo del día 3000",precio:700,desde:12,nota:"De noche todo el día.",color:"#2A3566"},
   madera:{clase:"piso",nombre:"Piso de madera",precio:0,desde:1,nota:"El de siempre.",color:"#C9A77A"},
-  damero:{clase:"piso",nombre:"Piso damero",precio:220,desde:6,nota:"Blanco y negro. Elegante.",color:"#E9E2D2"},
-  pastito:{clase:"piso",nombre:"Alfombra de pasto",precio:300,desde:8,nota:"Pasto adentro. Porque puede.",color:"#A9CF8E"},
-  alfombra:{clase:"adorno",nombre:"Alfombra",precio:80,desde:2,nota:"Redonda. Para tirarse.",
+  damero:{clase:"piso",nombre:"Piso damero",precio:280,desde:6,nota:"Blanco y negro. Elegante.",color:"#E9E2D2"},
+  pastito:{clase:"piso",nombre:"Alfombra de pasto",precio:380,desde:8,nota:"Pasto adentro. Porque puede.",color:"#A9CF8E"},
+  alfombra:{clase:"adorno",nombre:"Alfombra",precio:100,desde:2,nota:"Redonda. Para tirarse.",
     dib:function(){return I('<ellipse cx="24" cy="28" rx="20" ry="11" fill="#D98A86"/><ellipse cx="24" cy="28" rx="14" ry="7" fill="#FBF5E7"/><ellipse cx="24" cy="28" rx="8" ry="3.500" fill="#D98A86"/>');}},
-  planta:{clase:"adorno",nombre:"Planta",precio:60,desde:2,nota:"No es la de menta. Esta no se come.",
+  planta:{clase:"adorno",nombre:"Planta",precio:80,desde:2,nota:"No es la de menta. Esta no se come.",
     dib:function(){return I('<path d="M16 30h16l-2 12H18z" fill="#C98A5E"/><path d="M24 30C24 20 18 12 11 10c0 8 4 16 13 20zM24 30c0-10 6-18 13-20 0 8-4 16-13 20zM24 30c-2-9 0-18 0-24 3 6 3 15 0 24z" fill="#6FAE5A"/>');}},
-  guirnalda:{clase:"adorno",nombre:"Guirnalda de luces",precio:120,desde:3,nota:"Se prende tocándola. De noche queda linda.",
+  guirnalda:{clase:"adorno",nombre:"Guirnalda de luces",precio:160,desde:3,nota:"Se prende tocándola. De noche queda linda.",
     dib:function(){return I('<path d="M4 12c8 10 14 10 20 4s12-6 20 4" stroke-width="1.500"/><circle cx="11" cy="20" r="3.500" fill="#F5C542"/><circle cx="21" cy="19" r="3.500" fill="#E0483B"/><circle cx="30" cy="14" r="3.500" fill="#6FBCEB"/><circle cx="39" cy="17" r="3.500" fill="#6FAE5A"/>');}},
-  banderin:{clase:"adorno",nombre:"Banderín de la Academia",precio:100,desde:4,nota:"Celeste y blanco. A bastones.",
+  banderin:{clase:"adorno",nombre:"Banderín de la Academia",precio:140,desde:4,nota:"Celeste y blanco. A bastones.",
     dib:function(){return I('<path d="M8 8h32L24 42z" fill="#fff"/><path d="M14.400 8h6.400L20 33.500 14.400 21.600zM27.200 8h6.400v13.600L28 33.500z" fill="#8CC3EA" stroke="none"/><path d="M8 8h32L24 42z"/><path d="M6 8h36" stroke-width="2.600"/>');}},
-  mangas:{clase:"adorno",nombre:"Estante de mangas",precio:180,desde:5,nota:"Los que no terminó. Y los que sí.",
+  mangas:{clase:"adorno",nombre:"Estante de mangas",precio:240,desde:5,nota:"Los que no terminó. Y los que sí.",
     dib:function(){return I('<rect x="6" y="12" width="36" height="26" rx="1.500" fill="#C9A77A"/><rect x="10" y="16" width="4" height="18" fill="#E0483B"/><rect x="14" y="16" width="5" height="18" fill="#6FBCEB"/><rect x="19" y="18" width="4" height="16" fill="#F5C542"/><rect x="23" y="16" width="5" height="18" fill="#8C6FE6"/><path d="M29 34l4-17 4 1-4 17z" fill="#6FAE5A"/><path d="M6 34h36"/>');}},
-  cuadro:{clase:"adorno",nombre:"Cuadro con una carta",precio:150,desde:4,nota:"Con una carta de MafiaTCG de las que ya tiene.",
+  cuadro:{clase:"adorno",nombre:"Cuadro con una carta",precio:200,desde:4,nota:"Con una carta de MafiaTCG de las que ya tiene.",
     dib:function(){return I('<rect x="10" y="6" width="28" height="36" rx="1.500" fill="#C79430"/><rect x="14" y="10" width="20" height="28" fill="#FBF5E7"/><path d="M17 31l5-7 4 4 3-4 3 7z" fill="#8CC3EA"/><circle cx="29" cy="17" r="2.500" fill="#F5C542"/>');}}
 };
 D.ORDEN_DECO=["cuaderno","mentita","academia","paris","estrellas","madera","damero","pastito","alfombra","planta","guirnalda","banderin","cuadro","mangas"];
@@ -20988,7 +20992,8 @@ function zonaEn(cx,cy){
   return "lomo";
 }
 function darCorazon(x,y){
-  var g=A.gesto;
+  var g=A.gesto,t=Date.now();
+  if(g){if(t-g.tc<150)return;g.tc=t;}                  /* no más de uno cada 150 ms, por más que frote */
   corazon(x,y,g&&(g.cor===2||g.cor===5));
   if(g)g.cor++;
   PK.mimo(E,1);
@@ -21022,7 +21027,7 @@ function tocarPony(ev){
   A.ultimo=Date.now();A.espera=az(4000,7000);
   if(A.gesto)terminarGesto();
   var p=aEscena(ev.clientX,ev.clientY);
-  var g=A.gesto={id:ev.pointerId,zona:z,x:p[0],y:p[1],lx:p[0],ly:p[1],t:Date.now(),rec:0,cor:0,chi:0,mimo:0,hold:0,lluvia:0};
+  var g=A.gesto={id:ev.pointerId,zona:z,x:p[0],y:p[1],lx:p[0],ly:p[1],px:p[0],py:p[1],t:Date.now(),tc:0,rec:0,cor:0,chi:0,mimo:0,hold:0,lluvia:0};
   if(z==="fuego"){avivar();chispa(p[0],p[1]);g.chi++;}
   if(z==="lomo"||z==="cara"){
     g.hold=setTimeout(function(){
@@ -21041,18 +21046,21 @@ function tocarPony(ev){
 function moverPony(ev){
   var g=A&&A.gesto;
   if(!g||ev.pointerId!==g.id)return;
-  var p=aEscena(ev.clientX,ev.clientY),d=Math.hypot(p[0]-g.lx,p[1]-g.ly);
+  var p=aEscena(ev.clientX,ev.clientY);
+  g.rec+=Math.hypot(p[0]-g.px,p[1]-g.py);g.px=p[0];g.py=p[1];
+  /* (lx, ly) es donde saltó la última chispa o el último corazón: el próximo sale cuando el dedo se alejó lo suficiente */
+  var d=Math.hypot(p[0]-g.lx,p[1]-g.ly);
   if(d<3)return;
-  g.rec+=d;
   var z=zonaEn(ev.clientX,ev.clientY);
-  if(z==="fuego"&&d>=11){
-    avivar();chispa(p[0],p[1]);
-    if(Math.random()<.5)chispa(p[0]+az(-8,8),p[1]+6);
-    g.chi++;g.lx=p[0];g.ly=p[1];
-  }else if((z==="lomo"||z==="cara")&&d>=30){
-    empezarMimo();darCorazon(p[0],p[1]);
-    g.lx=p[0];g.ly=p[1];
-  }else if(z||d>=3){g.lx=p[0];g.ly=p[1];}
+  if(z==="fuego"){
+    if(d>=11){
+      avivar();chispa(p[0],p[1]);
+      if(Math.random()<.5)chispa(p[0]+az(-8,8),p[1]+6);
+      g.chi++;g.lx=p[0];g.ly=p[1];
+    }
+  }else if(z==="lomo"||z==="cara"){
+    if(d>=30){empezarMimo();darCorazon(p[0],p[1]);g.lx=p[0];g.ly=p[1];}
+  }else{g.lx=p[0];g.ly=p[1];}
 }
 function soltarPony(ev){
   var g=A&&A.gesto;
@@ -21566,7 +21574,10 @@ UTILES.ducha={
       return;
     }
     B.enjuague=Math.min(100,B.enjuague+2.6);
-    var L=qa(".cz-espuma:not(.cz-se-va)",A.encima),quedan=Math.round(L.length*(1-B.enjuague/100));
+    /* la espuma se va de a poco, a la par de la barra: la última burbuja se va cuando la barra se llena */
+    var L=qa(".cz-espuma:not(.cz-se-va)",A.encima);
+    if(B.total==null)B.total=L.length;
+    var quedan=Math.ceil(B.total*(1-B.enjuague/100));
     if(L.length>quedan&&L.length){var e1=L[Math.floor(Math.random()*L.length)];e1.classList.add("cz-se-va");setTimeout(function(){e1.remove();},350);}
     pintarBano();
     if(B.enjuague>=100)terminarBano();
@@ -21714,7 +21725,7 @@ UTILES.fuelle={
 function bandejaCuarto(){
   var h="";
   if(E.dormida){
-    h+=boton("despertar",DIB_UTIL.sol,"despertarla","despertarla");
+    h+=boton("despertar",DIB_UTIL.sol,"despertarla","despertar");
     h+='<p class="cz-bandeja-nota">'+(E.dormida==="noche"?"duerme hasta la mañana.":"se levanta sola cuando descanse.")+'<br><b>energía '+Math.round(E.n.energia)+'</b> de 100</p>';
   }else{
     h+=boton("dormir",DIB_UTIL.velador,"apagar la luz: a dormir","a dormir");

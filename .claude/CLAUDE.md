@@ -394,8 +394,16 @@ tiene que ser compatible".
 - Para sumar algo: una comida, un juguete, un adorno, una misión o un sello es un renglón en los datos; un juego nuevo se
   anota en `JUEGOS` (bloque 6: `reglas`, `jugar(S,E)`, y termina con `S.terminar({puntos, ch, xp, record…})`); una fecha
   especial, en `D.fechas`.
+- **Los números** (lo que baja por hora, lo que pagan los juegos y las misiones, los precios en chispas) los puso Claude y
+  se probaron con una rutina de un mes (jugar y entrenar a la mañana, pasar a la noche): a la noche llega cansada pero no
+  agotada, amanece descansada y con hambre, sube unos once niveles la primera semana (la piedra fuego, hacia el día 9) y
+  amueblar toda la casa lleva algo más de un mes. Si Mati quiere otro ritmo, se tocan `BAJA`, los `precio` y los premios.
 - Ojo: nada de `filter` en lo que se mueve (ver "Pruebas largas"), y lo que se toca adentro de un ambiente tiene que quedar
-  donde Ponyta no lo tape (por eso el pedido va adelante y la maceta, a un costado).
+  donde Ponyta no lo tape (por eso el pedido va adelante y la maceta, a un costado). El bloque es largo y se edita a mano:
+  `node .github/scripts/sueltos.cjs` avisa en un segundo si quedó un nombre sin declarar (un typo, una función que falta).
+- En el WebKit del laboratorio todo va más lento: en `l.cjs` lo que tarda (el saludo que se escribe letra por letra, la
+  ducha que enjuaga) se espera por estado, no por tiempo. La primera pasada (17/12) encontró así un error de verdad: al
+  frotarle el lomo los corazones salían solo por dejar el dedo apoyado, no por moverlo.
 
 ## Para ver una fecha
 - `?fecha=AAAA-MM-DD` en la URL, o la máquina del tiempo (5 toques rápidos en el número de hoja → PIN),

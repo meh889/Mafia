@@ -122,14 +122,14 @@ const HOY="2026-12-17";                                   /* un jueves */
     chequear("un estado nuevo trae las cinco necesidades, nivel 1, unas chispas y el bollito de papel",r.nuevo.nec==="panza,animo,energia,higiene,salud"&&r.nuevo.nivel===1&&r.nuevo.ch===30&&r.nuevo.jug==="bollito"&&r.nuevo.at==="vel,res,sal,agi",r.nuevo);
     chequear("el Pou viejo (panza, sueño, limpia, mimos) se convierte sin perder cómo estaba",r.viejo.v===2&&r.viejo.n.panza===50&&r.viejo.n.energia===40&&r.viejo.n.higiene===30&&r.viejo.n.animo===20&&r.viejo.dormida==="siesta"&&r.viejo.t===123&&r.viejo.nivel===1,r.viejo);
     chequear("un estado roto o incompleto no rompe nada",r.roto[0]===2&&r.roto[1]===2&&r.roto[2]===45&&r.roto[3]===100,r.roto);
-    chequear("cinco horas despierta: baja la panza (3/h), el ánimo (2/h), la energía (3,5/h) y la limpieza (1,4/h)",Math.abs(r.cinco.n.panza-65)<.6&&Math.abs(r.cinco.n.animo-70)<.6&&Math.abs(r.cinco.n.energia-62.5)<.6&&Math.abs(r.cinco.n.higiene-73)<.6&&r.cinco.dormida===false,r.cinco);
+    chequear("cinco horas despierta: baja la panza (3/h), el ánimo (2/h), la energía (2,2/h) y la limpieza (1,4/h)",Math.abs(r.cinco.n.panza-65)<.6&&Math.abs(r.cinco.n.animo-70)<.6&&Math.abs(r.cinco.n.energia-69)<.6&&Math.abs(r.cinco.n.higiene-73)<.6&&r.cinco.dormida===false,r.cinco);
     chequear("por más que pase el tiempo, nada llega a cero: hay un piso (y la salud no baja de 35)",r.mucho.n.panza>=10&&r.mucho.n.animo>=20&&r.mucho.n.higiene>=10&&r.mucho.n.salud>=35&&r.mucho.n.panza<=12,r.mucho);
     chequear("durmiendo recupera 13 de energía por hora y, cuando descansó, se levanta sola",r.siesta2.en===56&&r.siesta2.dormida==="siesta"&&r.siesta7.en>=95&&r.siesta7.dormida===false&&r.siesta7.desperto===true,{a:r.siesta2,b:r.siesta7});
     chequear("un nigiri le encanta: llena 18, se gasta de la heladera y queda anotado",r.nigiri.r.ok&&r.nigiri.r.gusto===4&&r.nigiri.r.nuevo&&r.nigiri.panza===58&&r.nigiri.quedan===1&&r.nigiri.gustos===1,r.nigiri);
     chequear("el pepino no le gusta (le baja el ánimo); sin stock no hay; el arroz de la olla hay siempre",r.pepino.g===1&&r.pepino.baja&&!r.pepino.queda&&r.sinStock.por==="no-hay"&&r.arroz===true,{p:r.pepino,s:r.sinStock});
     chequear("llena no come más… salvo menta: para la menta siempre hay lugar",r.llena.ok===false&&r.llena.por==="llena"&&r.mentaSiempre===true,r.llena);
     chequear("después de la mila napo queda pipona y no corre; con café no duerme la siesta",r.pipona.ef&&r.pipona.puede.ok===false&&r.pipona.puede.por==="pipona"&&r.cafe.ef&&r.cafe.dormir.ok===false&&r.cafe.dormir.por==="cafe",{p:r.pipona,c:r.cafe});
-    chequear("la experiencia sube de nivel (30, 50… por nivel), paga chispas y deja el festejo en la cola",r.xp.nivel===3&&r.xp.xp===5&&r.xp.cola==="nivel2,nivel3"&&r.xp.ch===45&&r.xp.para.join()==="30,50,210",r.xp);
+    chequear("la experiencia sube de nivel (30, 50… por nivel), paga chispas y deja el festejo en la cola",r.xp.nivel===3&&r.xp.xp===5&&r.xp.cola==="nivel2,nivel3"&&r.xp.ch===30&&r.xp.para.join()==="30,50,210",r.xp);
     chequear("el nivel tiene tope",r.tope.nivel===40&&r.tope.menos,r.tope);
     chequear("tres misiones por día, de tres clases distintas, y tres por semana",r.mis.n===3&&r.mis.clases===3&&r.mis.sem===3,r.mis);
     chequear("una misión paga al cumplirse, una sola vez",r.pago.antes===0&&r.pago.alCumplir===14&&r.pago.despues===0&&r.pago.ok&&r.pago.cola===1,r.pago);
@@ -139,7 +139,7 @@ const HOY="2026-12-17";                                   /* un jueves */
     chequear("cuatro entrenamientos por día; sin energía, pachucha o dormida, no",r.topeDia.ok===false&&r.topeDia.por==="tope"&&r.sinEnergia.por==="energia"&&r.sinSalud.por==="salud"&&r.dormida.por==="duerme",{t:r.topeDia,e:r.sinEnergia,s:r.sinSalud,d:r.dormida});
     chequear("la tiendita cobra en chispas, respeta el nivel y no vende dos veces lo mismo",r.compra[0].ok&&r.compra[1].por==="nivel"&&r.compra[2].por==="tiene"&&r.compra[3].por==="nivel"&&r.compra[4].por==="nada"&&r.trasCompra.ch===92&&r.trasCompra.nigiri===1,{c:r.compra,t:r.trasCompra});
     chequear("las chispas no son MafiaPoints: comprar acá no toca los puntos de la tienda grande",r.trasCompra.mp===true);
-    chequear("lo nuevo de la casa queda puesto: el juguete en la sala, el empapelado, el adorno",r.casa.jug==="pelota"&&r.casa.fondo==="mentita"&&r.casa.deco==="alfombra"&&r.casa.ch===1000-60-260-80&&r.sinChispas.por==="chispas",r.casa);
+    chequear("lo nuevo de la casa queda puesto: el juguete en la sala, el empapelado, el adorno",r.casa.jug==="pelota"&&r.casa.fondo==="mentita"&&r.casa.deco==="alfombra"&&r.casa.ch===1000-80-300-100&&r.sinChispas.por==="chispas",r.casa);
     chequear("el reparto de Fabric: tres nigiris, una vez por día",r.pedido.p1&&r.pedido.p1.nigiri===3&&!r.pedido.p1.viernes&&r.pedido.p2===null&&r.pedido.nigiri===3,r.pedido);
     chequear("la menta se riega una vez por día y con una hoja sale un té (con tres, un helado)",r.menta.r[0].ok&&r.menta.r[1].ok===false&&r.menta.etapa===1&&r.cosecha[0].ok&&r.cosecha[1].ok===false&&r.cosecha[2]===2&&r.cosecha[3]===1,{m:r.menta,c:r.cosecha});
     chequear("un sello se gana una sola vez; el que trae prenda la deja puesta en el ropero de la tienda",r.sellos.mudanza&&r.sellos.bano10&&r.sellos.unaVez&&r.sellos.ducha&&r.sellos.puesta&&r.sellos.cola===1,r.sellos);
@@ -197,6 +197,7 @@ const HOY="2026-12-17";                                   /* un jueves */
     console.log("\nLA CASITA: LOS AMBIENTES Y ELLA");
     x=await nueva({estado:estado({inv:{c:{nigiri:3,pepino:1,menta:1},j:{bollito:1,pelota:1},d:{}}})});pg=x.pg;
     await entrar(pg);
+    await pg.waitForFunction(()=>document.querySelector(".cz-globo").innerText.length>5,null,{timeout:8000}).catch(()=>{});
     r=await pg.evaluate(()=>{const q=s=>document.querySelector(s);return {nec:[].map.call(document.querySelectorAll(".cz-nec"),b=>b.getAttribute("data-k")+":"+b.getAttribute("data-v")).join(),nivel:q(".cz-nivel b").innerText,ch:q(".cz-monedero b").innerText,
       nav:[].map.call(document.querySelectorAll(".cz-nav-b[data-amb]"),b=>b.getAttribute("data-amb")).join(),aca:q(".cz-nav-b.cz-aca").getAttribute("data-amb"),pony:!!q(".cz-actor .t3-ponyta-svg"),globo:q(".cz-globo").innerText,
       dentro:(()=>{const c=q(".cz-caja").getBoundingClientRect(),n=q(".cz-nav").getBoundingClientRect(),b=q(".cz-bandeja").getBoundingClientRect();return c.left>=-1&&c.right<=innerWidth+1&&c.bottom<=b.top+1&&n.bottom<=innerHeight+1;})()};});
@@ -284,8 +285,9 @@ const HOY="2026-12-17";                                   /* un jueves */
     chequear("la esponja la llena de espuma hasta que queda enjabonada",!!B&&B.ok&&B.espuma===100&&B.blobs>=8&&B.medidor,B);
     r=await pg.evaluate(()=>T3.pou._prueba.E().n.higiene);
     chequear("todavía no está limpia: falta enjuagarla",r<40,r);
-    const ducha=[];for(let i=0;i<70;i++)ducha.push([i%2?186:176,170]);
-    await arrastrar(pg,'.cz-item[data-util="ducha"]',ducha);
+    /* la ducha se deja arriba de ella hasta que termina de enjuagarla (unos cuatro segundos) */
+    const ducha=[];for(let i=0;i<8;i++)ducha.push([i%2?186:176,170]);
+    await arrastrar(pg,'.cz-item[data-util="ducha"]',ducha,async()=>{await pg.waitForFunction(()=>!T3.pou._prueba.bano(),null,{timeout:15000}).catch(()=>{});});
     await pg.waitForTimeout(400);await foto(pg,"bano-listo");await pg.waitForTimeout(1500);e=await E(pg);
     r=await pg.evaluate(()=>({blobs:document.querySelectorAll(".cz-espuma").length,medidor:!!document.querySelector(".cz-medidor"),mojada:document.querySelector(".cz-actor").classList.contains("cz-mojada"),globo:document.querySelector(".cz-globo").innerText,mugre:document.querySelectorAll(".cz-mugre").length}));
     chequear("con la ducha queda limpia: se sacude, se va la espuma y la mugre, y se anota el baño",Math.round(e.n.higiene)===100&&e.cont.banos===1&&e.dia.bano===true&&r.blobs===0&&!r.medidor&&r.mugre===0,{h:e.n.higiene,c:e.cont,r});
@@ -312,7 +314,7 @@ const HOY="2026-12-17";                                   /* un jueves */
     await pg.click('[data-cz="dormir"]',{force:true});await pg.waitForTimeout(3800);e=await E(pg);
     r=await pg.evaluate(()=>({duerme:document.querySelector(".cz-actor").classList.contains("t3-ponyta-duerme"),oscuro:document.querySelector(".cz").classList.contains("cz-duerme"),bandeja:document.querySelector(".cz-bandeja").innerText.replace(/\s+/g," "),zz:getComputedStyle(document.querySelector(".cz-zzz")).display}));
     await foto(pg,"duerme");
-    chequear("«a dormir»: se acuesta, baja la luz y queda durmiendo la siesta",e.dormida==="siesta"&&r.duerme&&r.oscuro&&r.zz==="block"&&/DESPERTARLA/i.test(r.bandeja)&&/energía 4\d de 100/.test(r.bandeja),{d:e.dormida,r});
+    chequear("«a dormir»: se acuesta, baja la luz y queda durmiendo la siesta",e.dormida==="siesta"&&r.duerme&&r.oscuro&&r.zz==="block"&&/DESPERTAR/i.test(r.bandeja)&&/energía 4\d de 100/.test(r.bandeja),{d:e.dormida,r});
     await ir(pg,"sala");
     r=await pg.evaluate(()=>({oculta:document.querySelector(".cz-actor").hidden,nota:!document.querySelector(".cz-duerme-nota").hidden}));
     await toque(pg,'.cz-item[data-id="bollito"]');await pg.waitForTimeout(300);
@@ -430,14 +432,14 @@ const HOY="2026-12-17";                                   /* un jueves */
     await pg.click('.cz-cosa[data-id="academia"]',{force:true});await pg.waitForTimeout(200);
     r=await pg.evaluate(()=>document.querySelector(".cz-hoja-pie").innerText.replace(/\s+/g," "));
     e=await E(pg);
-    chequear("un empapelado se compra y queda puesto; el que es de más nivel no se puede",e.puesto.fondo==="mentita"&&e.ch===210&&/NIVEL 7/i.test(r),{p:e.puesto,ch:e.ch,r});
+    chequear("un empapelado se compra y queda puesto; el que es de más nivel no se puede",e.puesto.fondo==="mentita"&&e.ch===170&&/NIVEL 7/i.test(r),{p:e.puesto,ch:e.ch,r});
     await pg.click('.cz-cosa[data-id="paris"]',{force:true}).catch(()=>{});
     await pg.click('.cz-tabs [data-tab="j"]',{force:true});await pg.waitForTimeout(300);
     await pg.click('.cz-cosa[data-id="peluche"]',{force:true});await pg.waitForTimeout(200);await pg.click('.cz-hoja-pie [data-cz="comprar"]',{force:true});await pg.waitForTimeout(300);
     await pg.click('.cz-cosa[data-id="cajita"]',{force:true});await pg.waitForTimeout(200);
     r=await pg.evaluate(()=>({pie:document.querySelector(".cz-hoja-pie").innerText.replace(/\s+/g," "),des:document.querySelector('.cz-hoja-pie [data-cz="comprar"]').getAttribute("aria-disabled")}));
     await pg.click('.cz-hoja-pie [data-cz="comprar"]',{force:true});await pg.waitForTimeout(300);e=await E(pg);
-    chequear("si no alcanzan las chispas dice cuántas faltan y no compra",e.ch===90&&!!e.inv.j.peluche&&!e.inv.j.cajita&&/FALTAN 60/i.test(r.pie)&&r.des==="true",{ch:e.ch,r});
+    chequear("si no alcanzan las chispas dice cuántas faltan y no compra",e.ch===10&&!!e.inv.j.peluche&&!e.inv.j.cajita&&/FALTAN 210/i.test(r.pie)&&r.des==="true",{ch:e.ch,r});
     await pg.click(".cz-cerrar",{force:true});await pg.waitForTimeout(500);
     r=await pg.evaluate(()=>({techo:document.querySelector(".cz-techo").style.background,pared:document.querySelector(".cz-fondo svg").innerHTML.indexOf("#CDEBDB")>=0,jug:[].map.call(document.querySelectorAll(".cz-jug"),j=>j.getAttribute("data-id")).join()}));
     await foto(pg,"sala-decorada");

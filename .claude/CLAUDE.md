@@ -35,7 +35,7 @@ su iPhone. **Todo lo que entra a `main` le llega a ella en minutos.**
 - Entre `/*<<EXTRAS-JS*/` y `/*EXTRAS-JS>>*/` (y `EXTRAS-CSS` en los estilos) está lo sumado en noviembre
   de 2026, legible y comentado: `T3.x` (base, con los audios: ver "Los audios"), `T3.actualizar`, `T3.respaldo`, `T3.taller`, `T3.vuelta`
   (contestar cartas, vales), `T3.tienda` (la pestaña verde; el cuaderno la sigue llamando `pedidos`), MafiaTCG
-  (`T3.tcg` y cuatro módulos más: ver abajo), `T3.ropa`, `T3.pou` y `T3.herraduras` (ver "La tienda"), `T3.avisos`,
+  (`T3.tcg` y cuatro módulos más: ver abajo), `T3.ropa` y `T3.herraduras` (ver "La tienda"), `T3.pou` (ver "La casita de Ponyta"), `T3.avisos`,
   `T3.viaje`, `T3.ventanitas` (ver "El adviento") y `T3.quema` (ver "La quema y diciembre").
   Lo que es para Sofi (TCG, tienda, contestar, avisos) aparece recién desde `CONFIG.t3.estreno`.
 - `T3.viaje` (noviembre 2026): Ponyta se va de vacaciones. Desde `SALE`, la próxima corrida en su solapa es la
@@ -336,16 +336,66 @@ se ganan en los duelos y, en diciembre, en las ventanitas que se juegan (la rule
   póster de los cinco para su pared.
   Hoy no hay nada con `pronto:true` (se ve en la vidriera pero no se puede comprar): queda para lo próximo que se anuncie
   antes de estar listo.
-- `T3.pou`, el **modo Pou** (se compra una vez y queda): en la solapa de Ponyta, cuatro barras (panza, sueño, limpia,
-  mimos) que bajan con las horas, y tres botones: nigiri, baño y a dormir. No pasa nada malo si llegan a cero: ella
-  avisa. De noche duerme sola. Guarda en `pv-t3-pou`. El módulo minificado de Ponyta le avisa con
-  `T3.pou.montar/alDormir/alDespertar/alMimo`.
+- `T3.pou`, el **modo Pou** (se compra una vez y queda): desde el 17/12/2026 es **la casita de Ponyta** (ver la sección
+  que sigue). El módulo minificado de Ponyta le sigue avisando con `T3.pou.montar/alDormir/alDespertar/alMimo`.
 - `T3.herraduras`, **canjear herraduras** (pedido de Mati, 24/11): las herraduras son las marcas que Ponyta deja en su
   solapa al correr, **una por día** (la primera corrida). Cada 50 se canjean, a elección, por un **sobre de herraduras**
   (una sola carta, sí o sí una nola: `T3.tcg.darNola()`, se abre en la pestaña del TCG) o por 250 MafiaPoints
   (`T3.tcg.sumar()`). Las marcas no se borran: las canjeadas quedan apagadas. Guarda en `pv-t3-herraduras`. Si ya no
   le faltan cartas, solo ofrece los puntos. El sobre de la ventanita 17 del adviento es igual, pero rojo y con su nombre
   (`T3.tcg.darNola("adviento")`; `T3.tcg.sobresDeUna("adviento")` dice si todavía no lo abrió).
+
+## La casita de Ponyta (el modo Pou, rehecho el 17/12/2026)
+Lo pidió Mati con una lista larga (una mascota de verdad: necesidades, comida, baño, sueño, juegos, entrenamiento,
+misiones, álbum… "no quiero una copia de Pou") y tres aclaraciones: "en alimentación usá gustos de Sofi (menta, milanesa,
+nigiri…)", "usá toda la info mía y de Sofi a tu favor" y "tenemos que mantener las cosas de la tienda: si compra el modo
+tiene que ser compatible".
+- **Qué es.** En la tienda sigue siendo "pou" (Modo Pou, 1000 MafiaPoints: lo dictó él; solo cambió el renglón que lo
+  describe). En la solapa de Ponyta queda una tarjeta chica (`t3x-pou`: cómo está, cinco barras, "entrar a su casita") y lo
+  demás es **la casita**: una capa a pantalla completa (`cz-capa t3x-ocupa`; todas sus clases empiezan con `cz-`) con cinco
+  ambientes (sala, cocina, baño, su cuarto, patio), su cuaderno, la tiendita, el ropero, cinco juegos y cuatro entrenamientos.
+- **Dónde está.** En EXTRAS, entre `/*<<POU-JS*/` y `/*POU-JS>>*/` (y `POU-CSS` en los estilos), legible y comentado, en
+  siete bloques: 1 núcleo (el estado y las reglas, sin pantalla: `T3.pou.comer`, `.alDia`, `.entrenar`…) · 2 datos
+  (`T3.pou.D`: comidas, juguetes, decoración, niveles, misiones, sellos, lo que dice) · 3 la casita (la pantalla, los
+  ambientes, Ponyta, lo que hace sola) · 4 cuidados · 5 paneles · 6 juegos · 7 entrenar. Los bloques 3 a 5 comparten una
+  sola función (termina en "FIN DE LA CASITA"). Fuera de ahí solo tocó: `T3.ponyta.manta` (la presta el módulo de Ponyta),
+  dos renglones del taller, el texto de la tienda y cinco prendas en `T3.ropa`.
+- **Los dibujos.** Ponyta y Rapidash son los de siempre (`T3.ponyta.svg`, vestida por `T3.ropa`): **no se dibujan Pokémon
+  nuevos**. Los rivales de las carreras son garabatos inventados (Garabato, Clip, Mancha, Tachón). La Memoria usa solo
+  cartas de MafiaTCG **que ella ya tiene** (sin spoilers), con el dorso de siempre. Comida, juguetes y ambientes son
+  garabatos propios.
+- **Las reglas** (explicadas arriba del núcleo): cinco necesidades de 0 a 100 (panza, ánimo, energía, limpieza, salud) que
+  bajan por reloj (`T3.ahora()`: en la máquina, viajar es que pasen los días) hasta un piso, nunca a cero; de noche duerme
+  sola; experiencia y niveles (tope 40; `D.NIVELES` dice qué abre cada uno); cuatro atributos que se entrenan (cuatro
+  ejercicios por día) y cambian cómo le va en los juegos; y **las chispas**, la moneda de la casita. **Las chispas no son
+  MafiaPoints ni se cambian por MafiaPoints**: los precios que dictó Mati quedan como estaban y la ropa se sigue comprando
+  en la tienda grande. Nunca castiga: después de mucho sin entrar, lo que hay es una Ponyta contenta de verla.
+- **La comida son los gustos de ellos**, sacados de lo que la app ya decía (menta granizada "el nuestro", sambayón "tuyo",
+  dulce de leche "obvio", pistacho "en revisión", la mila napo del Vecino, los nigiris de Fabric, el chambuchito, el
+  cafecito de Kuta…). Qué le gusta se descubre dándoselo: el número `gusto` de `D.COMIDAS` (4 le encanta … 1 no le gusta).
+  **Lo que no le gusta (pepino, zanahoria, wasabi) son chistes de Ponyta, no datos de Sofi**: si Mati corrige un gusto, se
+  cambia ese número y listo. El reparto de cada día son los "sushitos de Fabric" (tres nigiris; los viernes, doble y un roll).
+- **Lo de ellos que usa**: las carreras son por Olivos ("Las diez cuadras", de "la mía" a "tu casa"; "Vuelta a la
+  heladería"; "Hasta Unicenter"); las 14 postales enterradas en el jardín son los 14 viajes del mapa; hay empapelado de la
+  Academia y de París; los cumpleaños (16/12 y 27/10: hay torta) y los 28. Las frases de Ponyta siguen su voz de siempre
+  (minúsculas, secas, fan de la menta). No se inventan datos de la vida de ellos: si hace falta uno, se le pide a Mati.
+- **Compatible con la tienda**: en la casita lleva lo mismo que en su solapa (Ponyta o Rapidash); el ropero de su cuarto es
+  el de `T3.ropa` (ponerle algo ahí lo cambia en todos lados); las fotos de su pared y el pasacalle cuelgan también en la
+  sala; y las cinco prendas de premio (cucarda, gorro de ducha, antifaz, gorro de cocinera, laureles: `de:"casita"`, las da
+  un sello con `T3.tienda.regalar`) van a ese mismo ropero. Cuando camina para el otro lado, lo escrito en su ropa se da
+  vuelta para que se siga leyendo (`desespejar`).
+- **La piedra fuego** (nivel 12, en su cuarto): pasa de Ponyta a Rapidash y vuelve cuando quiera (`T3.ponyta.evolucionar`).
+  No pierde nada.
+- Guarda en `pv-t3-pou` (el estado, versión 2: si encuentra el del Pou viejo, lo convierte) y `pv-t3-pou-album` (fotos —se
+  guarda qué había, no la imagen—, recuerdos, postales). Lo que hay que festejar (un nivel, un sello) queda en `cola` hasta
+  que la casita lo muestra: nada se paga dos veces.
+- Para probarla sin esperar: en el taller, adentro de la máquina del tiempo, el renglón "la casita" trae "tenerla",
+  "+500 chispas", "pasan 8 horas" y "+1 nivel". `T3.pou._prueba` y `T3.pou.juegos.actual().ver()` son para `l.cjs`.
+- Para sumar algo: una comida, un juguete, un adorno, una misión o un sello es un renglón en los datos; un juego nuevo se
+  anota en `JUEGOS` (bloque 6: `reglas`, `jugar(S,E)`, y termina con `S.terminar({puntos, ch, xp, record…})`); una fecha
+  especial, en `D.fechas`.
+- Ojo: nada de `filter` en lo que se mueve (ver "Pruebas largas"), y lo que se toca adentro de un ambiente tiene que quedar
+  donde Ponyta no lo tape (por eso el pedido va adelante y la maceta, a un costado).
 
 ## Para ver una fecha
 - `?fecha=AAAA-MM-DD` en la URL, o la máquina del tiempo (5 toques rápidos en el número de hoja → PIN),
@@ -363,13 +413,16 @@ se ganan en los duelos y, en diciembre, en las ventanitas que se juegan (la rule
   recorrido del TCG con capturas y una hoja con todas las cartas · `c3` el duelo, jugado tocando la pantalla, el tope
   de 2 por día y la explosión de Perro de Mierda · `c4` reglas del duelo y equilibrio de las cartas (sin navegador) ·
   `d` avisos en la app · `d-envio` el envío (necesita `web-push`) · `e` el viaje de Ponyta, el gorro y su audio, y el despliegue del adviento · `f` la
-  tienda con puntos, la ropa de Ponyta, el modo Pou, la música de la Sorpresa y canjear herraduras · `g` el adviento:
+  tienda con puntos, la ropa de Ponyta, comprar el modo Pou y entrar, la música de la Sorpresa y canjear herraduras · `g` el adviento:
   qué da cada ventanita, el papelito, el mapa, el cofre, los vales, el cupón (con la compra en la tienda) y el 1 de
   enero · `h` las ventanitas que se juegan (la ruleta, los penales y la Generala, con la suerte arreglada por
   `T3.ventanitas._juegos.conAzar`) · `i` los regalos para Ponyta, el Lego, la carta con sus globos, el sobre de
   MafiaTCG, las citas y el alemán · `j` la quema del 1/12 (la escena cuadro por cuadro, el video, la hoja del día, el
   índice, volver a entrar, "reducir movimiento", pantalla chica, un celular nuevo) y diciembre apagado · `k` la pesca en el hielo
-  del 15, jugada entera moviendo el puntero (`T3.ventanitas._pesca.ver()` dice dónde está cada pez). Los audios se
+  del 15, jugada entera moviendo el puntero (`T3.ventanitas._pesca.ver()` dice dónde está cada pez) · `l` la casita de Ponyta:
+  las reglas sin pantalla, la tarjeta de la solapa, cuidarla arrastrando (comer, baño, cepillo, cascos, fuelle, dormir), su
+  cuaderno, la tiendita, el ropero, los cinco juegos y los cuatro entrenamientos jugados por un bot, y Rapidash, shiny,
+  "reducir movimiento" y pantalla chica (tarda unos diez minutos; `PARTES=juegos` corre una parte sola). Los audios se
   prueban por `T3.x.clipLog`: en Chromium tienen que sonar; donde el navegador no sepa leer el mp3, solo no romper. Si se toca ese código, correr el que corresponda: `node .github/pruebas/a.cjs`
   (capturas en `SALIDA=carpeta`).
 - WebKit no está instalado en la sesión ni se puede instalar (el sitio de donde Playwright lo baja está bloqueado):

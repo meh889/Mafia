@@ -222,112 +222,41 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   chequear("solo se viste donde va el gorro (solapa, señalador y hojas), y no se puede poner lo que no compró",!r.sinPedir&&r.ajena===false&&!r.puesto.cabeza,r);
   chequear("sin errores de JavaScript",errores.length===0,errores);
 
-  console.log("EL MODO POU");
+  console.log("EL MODO POU (comprarlo y entrar: la casita entera la prueba l.cjs)");
   /* la hora fija (las tres de la tarde): de noche Ponyta duerme sola y la prueba daría distinto según cuándo corra */
   const reloj=async pg=>{await pg.evaluate(()=>{window.__h=15;T3.esDeNoche=function(){return window.__h>=23.5||window.__h<7;};
     T3.ahora=function(){const p=T3.hoy.split("-");return new Date(+p[0],+p[1]-1,+p[2],Math.floor(window.__h),Math.round((window.__h%1)*60),0,0);};});};
   await reloj(pg);
   const aPonyta=async pg=>{await pg.evaluate(()=>T3.cuaderno.abrir("ponyta"));await pg.waitForTimeout(2300);};
-  const pou=pg=>pg.evaluate(()=>{const p=document.querySelector(".t3x-pou"),pag=document.querySelector(".t3-ponyta-pag");
-    const v={};Array.from(document.querySelectorAll(".t3x-pou-barra")).forEach(b=>{v[b.getAttribute("data-k")]=+b.getAttribute("data-v");});
-    return {panel:!!p,v:v,duerme:!!pag&&pag.classList.contains("t3-ponyta-duerme"),boton:p?p.querySelector('[data-pou="dormir"]').innerText.trim():"",nota:p?p.querySelector(".t3x-pou-nota").innerText:"",
-      globo:((document.querySelector(".t3-ponyta-globo-txt")||{}).innerText||"").trim(),e:T3.leer("pou",null),poco:Array.from(document.querySelectorAll(".t3x-pou-poco")).map(b=>b.getAttribute("data-k"))};});
+  const pou=pg=>pg.evaluate(()=>{const p=document.querySelector(".t3x-pou"),en=p&&p.querySelector('[data-pou="entrar"]');
+    const v={};Array.from(document.querySelectorAll(".t3x-pou-barra")).forEach(b=>{v[b.getAttribute("data-k")]=Math.round(parseFloat(b.querySelector("b").style.width));});
+    return {panel:!!p,v:v,boton:en?en.innerText.trim():"",rotulo:p?p.querySelector(".t3-ponyta-rotulo").innerText.replace(/\s+/g," "):"",e:T3.leer("pou",null)};});
   await aPonyta(pg);
   r=await pou(pg);
   chequear("sin comprarlo, en la solapa de Ponyta no hay nada del modo Pou",!r.panel&&r.e===null&&!T3pou(await pg.evaluate(()=>T3.pou.activo())),r);
   await aTienda(pg);
   await tocar(pg,'.t3x-cosa[data-id="pou"]');
   r=await hoja(pg);
-  chequear("el modo Pou sale 1000",/Modo Pou/.test(r.txt)&&/sale 1000/i.test(r.txt)&&/nigiris/i.test(r.txt)&&r.botones.join()==="comprar,cerrar",r);
+  chequear("el modo Pou sale 1000, y dice lo que es: su casita",/Modo Pou/.test(r.txt)&&/sale 1000/i.test(r.txt)&&/nigiris/i.test(r.txt)&&/casita/i.test(r.txt)&&r.botones.join()==="comprar,cerrar",r);
   await tocar(pg,'.t3x-compra [data-tie="comprar"]');
   r=await hoja(pg);l=await libro(pg);
   chequear("al comprarlo queda para siempre y ofrece ir a verla",l.mp===7400&&l.L.cosas.pou==="2026-12-05"&&/es tuyo/i.test(r.txt)&&r.botones.join()==="ir-ponyta,cerrar",{l,r});
   await pg.click('.t3x-compra [data-tie="ir-ponyta"]',{force:true});await pg.waitForTimeout(3600);
   r=await pou(pg);
   await pg.screenshot({path:S+"f-pou.jpg"});
-  chequear("«ir a verla» lleva a su solapa, que ahora tiene las cuatro barras y los tres botones",r.panel&&Object.keys(r.v).join()==="panza,suenio,limpia,mimos"&&r.v.panza===35&&r.v.suenio===80&&r.v.limpia===55&&r.v.mimos===70&&/a dormir/i.test(r.boton)&&!r.duerme&&await pg.evaluate(()=>document.querySelectorAll(".t3x-pou-botones button").length===3&&!!document.querySelector(".t3-ponyta-postura .t3x-prenda-racing")),r);
-  await pg.waitForFunction(()=>{const g=document.querySelector(".t3-ponyta-globo");return g&&!g.classList.contains("t3-ponyta-ver");},null,{timeout:30000}).catch(()=>{});
-  // comer
-  await pg.click('[data-pou="comer"]',{force:true});await pg.waitForTimeout(250);
-  const volando=await pg.evaluate(()=>!!document.querySelector(".t3-ponyta-fx .t3x-pou-nigiri svg"));
-  await pg.screenshot({path:S+"f-pou-nigiri.jpg"});
-  await pg.waitForTimeout(900);
+  chequear("«ir a verla» lleva a su solapa, que ahora tiene la tarjeta de su casita: las cinco barras y el botón para entrar",r.panel&&Object.keys(r.v).join()==="panza,animo,energia,higiene,salud"&&r.v.panza===45&&r.v.energia===80&&/entrar a su casita/i.test(r.boton)&&/su casita/i.test(r.rotulo)&&r.e.v===2,r);
+  await pg.click(".t3x-pou-entrar",{force:true});await pg.waitForTimeout(1100);
+  r=await pg.evaluate(()=>({capa:!!document.querySelector(".cz-capa.t3x-ocupa"),tarjeta:(document.querySelector(".cz-tarjeta h3")||{}).innerText,pony:!!document.querySelector(".cz-actor .t3-ponyta-svg")}));
+  await pg.screenshot({path:S+"f-pou-casita.jpg"});
+  chequear("el botón abre la casita, con Ponyta adentro",r.capa&&r.pony&&/La casita de Ponyta/.test(r.tarjeta),r);
+  await pg.click('.cz-festejo [data-cz="cerrar-tarjeta"]',{force:true});await pg.waitForTimeout(500);
+  await pg.click(".cz-salir",{force:true});await pg.waitForTimeout(600);
+  r=await pg.evaluate(()=>({capa:!!document.querySelector(".cz-capa"),e:T3.leer("pou",null),mp:T3.tcg.puntos()}));
+  chequear("al salir vuelve a su solapa, con la mudanza anotada y los MafiaPoints como estaban",!r.capa&&r.e.mudada==="2026-12-05"&&r.mp===7400,{m:r.e.mudada,mp:r.mp});
+  const an0=r.e.n.animo;
+  await pg.evaluate(()=>{for(let i=0;i<4;i++)T3.pou.alMimo();});await pg.waitForTimeout(1300);
   r=await pou(pg);
-  chequear("un nigiri vuela hasta la boca y le llena 20 de panza",volando&&r.v.panza===55&&Math.round(r.e.panza)===55&&await pg.evaluate(()=>T3.stats()["pou-nigiris"]===1),r);
-  for(let i=0;i<3;i++){await pg.click('[data-pou="comer"]',{force:true});await pg.waitForTimeout(1000);}
-  await pg.waitForFunction(()=>/no puedo más|ruedo/i.test((document.querySelector(".t3-ponyta-globo-txt")||{}).innerText||""),null,{timeout:6000}).catch(()=>{});
-  r=await pou(pg);
-  chequear("con cuatro nigiris queda llena (la barra no pasa de 100) y lo dice",r.v.panza===100&&r.e.panza<=100&&/no puedo más|ruedo/i.test(r.globo),r);
-  await pg.click('[data-pou="comer"]',{force:true});await pg.waitForTimeout(900);
-  r=await pou(pg);
-  chequear("llena, no come más",r.v.panza===100&&await pg.evaluate(()=>T3.stats()["pou-nigiris"]===4),r);
-  // bañar
-  await pg.click('[data-pou="banar"]',{force:true});await pg.waitForTimeout(1300);
-  const burbujas=await pg.evaluate(()=>({n:document.querySelectorAll(".t3-ponyta-fx .t3x-pou-burbuja").length,mojada:document.querySelector(".t3-ponyta-pag").classList.contains("t3x-pou-banio"),ocupada:document.querySelector(".t3x-pou").classList.contains("t3x-pou-ocupada")}));
-  await pg.screenshot({path:S+"f-pou-banio.jpg"});
-  await pg.waitForTimeout(2300);
-  r=await pou(pg);
-  chequear("el baño la llena de burbujas y la deja limpia",burbujas.n>=6&&burbujas.mojada&&burbujas.ocupada&&r.v.limpia===100&&!await pg.evaluate(()=>document.querySelector(".t3-ponyta-pag").classList.contains("t3x-pou-banio"))&&/bubuja|limpita|agua tibia/i.test(r.globo),{burbujas,r});
-  // mimos
-  await pg.evaluate(()=>{T3.pou.alMimo();});await pg.waitForTimeout(300);await pg.evaluate(()=>{T3.pou.alMimo();});await pg.waitForTimeout(200);
-  r=await pou(pg);
-  chequear("cada corazón de mimos suma",r.v.mimos===78,r.v);
-  // dormir
-  await pg.waitForFunction(()=>{const g=document.querySelector(".t3-ponyta-globo");return g&&!g.classList.contains("t3-ponyta-ver");},null,{timeout:30000}).catch(()=>{});
-  await pg.click('[data-pou="dormir"]',{force:true});await pg.waitForTimeout(2600);
-  r=await pou(pg);
-  await pg.screenshot({path:S+"f-pou-duerme.jpg"});
-  chequear("mandarla a dormir la duerme aunque sea de día, y queda anotado",r.duerme&&r.e.dormida===true&&/despertarla/i.test(r.boton),r);
-  await pg.waitForTimeout(1200);
-  chequear("y no se despierta sola porque sea de día",(await pou(pg)).duerme);
-  await pg.click('[data-pou="comer"]',{force:true});await pg.waitForTimeout(500);
-  r=await pou(pg);
-  chequear("dormida no come ni se baña",r.v.panza===100&&/durmiendo/i.test(r.nota)&&r.duerme,r);
-  await pg.reload();await pg.waitForFunction(()=>window.T3&&document.querySelector(".t3-cuaderno-hoja"),null,{timeout:15000});await pg.waitForTimeout(1500);
-  await reloj(pg);await aPonyta(pg);
-  r=await pou(pg);
-  chequear("si se cierra la app, al volver sigue durmiendo",r.panel&&r.duerme&&r.e.dormida===true&&/despertarla/i.test(r.boton),r);
-  await pg.click('[data-pou="dormir"]',{force:true});await pg.waitForTimeout(900);
-  r=await pou(pg);
-  chequear("«despertarla» la despierta",!r.duerme&&r.e.dormida===false&&/a dormir/i.test(r.boton),r);
-  // tocarla también la despierta
-  await pg.waitForFunction(()=>{const g=document.querySelector(".t3-ponyta-globo");return g&&!g.classList.contains("t3-ponyta-ver");},null,{timeout:30000}).catch(()=>{});
-  await pg.evaluate(()=>{const e=T3.pou._prueba.estado();e.suenio=40;T3.pou._prueba.guardar(e);});
-  await pg.click('[data-pou="dormir"]',{force:true});await pg.waitForTimeout(2600);
-  const dormida2=(await pou(pg)).duerme;
-  const caja=await pg.locator(".t3-ponyta-postura").boundingBox();
-  await pg.mouse.move(caja.x+caja.width*.55,caja.y+caja.height*.5);await pg.mouse.down();await pg.waitForTimeout(80);await pg.mouse.up();await pg.waitForTimeout(700);
-  r=await pou(pg);
-  chequear("si la tocan dormida, se despierta (y el modo Pou se entera)",dormida2&&!r.duerme&&r.e.dormida===false&&/a dormir/i.test(r.boton),{dormida2,r});
-
-  console.log("EL PASO DE LAS HORAS");
-  r=await pg.evaluate(()=>{
-    const P=T3.pou._prueba,H=3600000,ah=T3.ahora().getTime(),out={};
-    const con=(o)=>Object.assign({t:ah,panza:100,suenio:100,limpia:100,mimos:100,dormida:false},o);
-    const red=e=>({panza:Math.round(e.panza),suenio:Math.round(e.suenio),limpia:Math.round(e.limpia),mimos:Math.round(e.mimos),dormida:e.dormida});
-    let e=con({t:ah-4*H});P.alDia(e);out.cuatro=red(e);                                 /* 11 a 15 hs, despierta */
-    e=con({t:ah-4*H,dormida:true,suenio:20});const sola=P.alDia(e);out.siesta=red(e);out.sola=sola;      /* durmió hasta llenarse (3,2 h) y se despertó */
-    e=con({t:ah-1*H,dormida:true,suenio:20});out.sigue=[P.alDia(e),red(e)];            /* una hora de siesta: sigue durmiendo */
-    e=con({t:ah-24*H});P.alDia(e);out.dia=red(e);                                       /* un día entero sin abrir */
-    e=con({t:ah-24*5*H});P.alDia(e);out.cinco=red(e);                                   /* cinco días */
-    e=con({t:ah+3*H});P.alDia(e);out.atras=red(e);out.atrasT=e.t===ah;                  /* reloj para atrás (máquina del tiempo): no rompe nada */
-    out.noche=[P.horasDeNoche(new Date(2026,11,5,22,0).getTime(),new Date(2026,11,6,9,0).getTime()),P.horasDeNoche(new Date(2026,11,5,10,0).getTime(),new Date(2026,11,5,20,0).getTime())];
-    out.peor=[P.peor(con({panza:10,limpia:20})),P.peor(con({})),P.peor(con({mimos:29}))];
-    return out;
-  });
-  chequear("despierta, en cuatro horas baja un poco de todo",r.cuatro.panza===88&&r.cuatro.suenio===80&&r.cuatro.limpia===94&&r.cuatro.mimos===88,r.cuatro);
-  chequear("una siesta llena el sueño y se despierta sola; con una hora sola sigue durmiendo",r.sola===true&&r.siesta.suenio>=96&&r.siesta.dormida===false&&r.sigue[0]===false&&r.sigue[1].dormida===true&&r.sigue[1].suenio===45,[r.siesta,r.sigue]);
-  chequear("de noche duerme sola: tras un día entero el sueño no se vacía y tiene hambre, sin llegar a cero",Math.abs(r.noche[0]-7.5)<.3&&r.noche[1]===0&&r.dia.suenio>=90&&r.dia.panza>20&&r.dia.panza<50&&r.dia.limpia>50&&r.dia.mimos>30&&r.dia.mimos<60,[r.noche,r.dia]);
-  chequear("nunca baja de 0 ni rompe si el reloj va para atrás",r.cinco.panza===0&&r.cinco.limpia===0&&r.cinco.mimos===0&&r.cinco.suenio>=0&&r.atras.panza===100&&r.atrasT,[r.cinco,r.atras]);
-  chequear("avisa lo que más le falta, solo si es poco",r.peor.join()==="panza,,mimos",r.peor);
-  // con hambre, lo dice ella
-  await pg.evaluate(()=>{const P=T3.pou._prueba,e=P.estado();e.panza=8;e.suenio=90;e.limpia=90;e.mimos=90;e.t=T3.ahora().getTime();e.dormida=false;P.guardar(e);});
-  await pg.evaluate(()=>T3.cuaderno.irA("2026-12-05"));await pg.waitForTimeout(1200);
-  await aPonyta(pg);
-  await pg.waitForFunction(()=>/hambre|panza|nigiris/i.test((document.querySelector(".t3-ponyta-globo-txt")||{}).innerText||""),null,{timeout:40000}).catch(()=>{});
-  r=await pou(pg);
-  await pg.screenshot({path:S+"f-pou-hambre.jpg"});
-  chequear("si volvés y tiene hambre, la barra queda marcada y ella lo dice (después de lo del día)",r.poco.join()==="panza"&&/hambre|panza|nigiris/i.test(r.globo),r);
+  chequear("los mimos que se le hacen en la solapa también cuentan",r.e.n.animo>an0&&r.e.cont.mimos===4,{antes:an0,ahora:r.e.n.animo,c:r.e.cont});
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
 
@@ -571,9 +500,11 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
     corona:!!document.querySelector(".t3-ponyta-postura .t3x-ropa-rapi .t3x-prenda-corona"),panel:!!document.querySelector(".t3x-pou")}));
   await pg.screenshot({path:S+"f-rapidash.jpg"});
   chequear("evolucionada a Rapidash, en su solapa lleva la camiseta y la corona, y también se la cuida",r.rapi&&r.camiseta===2&&r.corona&&r.panel,r);
-  await pg.waitForFunction(()=>{const g=document.querySelector(".t3-ponyta-globo");return g&&!g.classList.contains("t3-ponyta-ver");},null,{timeout:30000}).catch(()=>{});
-  await pg.click('[data-pou="comer"]',{force:true});await pg.waitForTimeout(1200);
-  chequear("y come igual",(await pou(pg)).v.panza===55);
+  await pg.click(".t3x-pou-entrar",{force:true});await pg.waitForTimeout(1100);
+  r=await pg.evaluate(()=>({capa:!!document.querySelector(".cz-capa"),rapi:!!document.querySelector(".cz-actor .t3-ponyta-rapidash img"),corona:!!document.querySelector(".cz-actor .t3x-ropa-rapi .t3x-prenda-corona")}));
+  await pg.screenshot({path:S+"f-rapidash-casita.jpg"});
+  chequear("y en su casita también es Rapidash, con la corona puesta",r.capa&&r.rapi&&r.corona,r);
+  await pg.evaluate(()=>{T3.pou.cerrar();});await pg.waitForTimeout(500);
   await pg.evaluate(()=>T3.maquina.abrir());await pg.waitForTimeout(700);
   r=await pg.evaluate(()=>Array.from(document.querySelectorAll(".t3x-taller [data-taller]")).map(x=>x.getAttribute("data-taller")));
   chequear("fuera de la máquina del tiempo, el taller no regala puntos ni herraduras",!r.includes("tcg-puntos")&&!r.includes("tcg-herraduras"),r);
@@ -587,6 +518,10 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   await pg.click('[data-taller="tcg-herraduras"]');await pg.waitForTimeout(400);
   r=await pg.evaluate(()=>({sueltas:T3.herraduras.sueltas(),msj:(document.querySelector(".t3x-taller-msj")||{}).innerText,fila:(document.querySelector('[data-detalle="cartas"]')||{}).innerText}));
   chequear("y «+50 herraduras» da para probar el canje",r.sueltas===50&&/50 herraduras/.test(r.msj)&&/50 herraduras/.test(r.fila),r);
+  await pg.evaluate(()=>{document.querySelector('[data-taller="pou-chispas"]').scrollIntoView({block:"center"});});await pg.waitForTimeout(200);
+  await pg.click('[data-taller="pou-chispas"]');await pg.waitForTimeout(400);
+  r=await pg.evaluate(()=>({ch:T3.pou.estado().ch,msj:(document.querySelector(".t3x-taller-msj")||{}).innerText,ac:Array.from(document.querySelectorAll('[data-taller^="pou-"]')).map(x=>x.getAttribute("data-taller")).join()}));
+  chequear("y la casita tiene los suyos: «+500 chispas», «pasan 8 horas», «+1 nivel»",r.ch>=530&&/500 chispas/.test(r.msj)&&r.ac==="pou-abrir,pou-chispas,pou-horas,pou-nivel",r);
   await pg.evaluate(()=>T3.maquina.cerrar(true));await pg.waitForTimeout(300);
   await pg.evaluate(()=>T3.cuaderno.irA(T3.hoy));await pg.waitForTimeout(1000);
   await aTienda(pg);
@@ -595,8 +530,8 @@ const S=(process.env.SALIDA||require("os").tmpdir())+"/";
   chequear("y con esos puntos se compra, adentro de la máquina",r.mp===930&&r.boina,r);
   await Promise.all([pg.waitForNavigation({waitUntil:"load"}),pg.evaluate(()=>{T3.maquina.volverAHoy();})]);
   await pg.waitForFunction(()=>window.T3&&(document.querySelector(".t3-cuaderno-hoja")||document.querySelector(".t3-cuaderno-evento")),null,{timeout:15000});await pg.waitForTimeout(1200);
-  r=await pg.evaluate(()=>({maquina:!!T3.preview,mp:T3.tcg.puntos(),boina:T3.tienda.tiene("boina"),pou:T3.tienda.tiene("pou"),panza:Math.round(T3.pou._prueba.estado().panza),herr:T3.herraduras.total()}));
-  chequear("al salir de la máquina no queda nada: ni los puntos ni las herraduras regaladas, ni lo comprado",!r.maquina&&r.mp===50&&!r.boina&&r.pou&&r.herr===0,r);
+  r=await pg.evaluate(()=>({maquina:!!T3.preview,mp:T3.tcg.puntos(),boina:T3.tienda.tiene("boina"),pou:T3.tienda.tiene("pou"),ch:T3.pou.estado().ch,herr:T3.herraduras.total()}));
+  chequear("al salir de la máquina no queda nada: ni los puntos ni las herraduras regaladas, ni lo comprado",!r.maquina&&r.mp===50&&!r.boina&&r.pou&&r.herr===0&&r.ch<500,r);
   chequear("sin errores de JavaScript",errores.length===0,errores);
   await ctx.close();
   await b.close();srv.close();process.exit(resumen()?1:0);
